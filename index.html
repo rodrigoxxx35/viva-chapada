@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Viva Chapada</title><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#fffdf8"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Viva Chapada">
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Viva Chapada</title><script>try{if(localStorage.getItem('sb-zbakjpoymqlmqjhidlqq-auth-token')||/[?&#](code|access_token)=/.test(location.href)){document.documentElement.classList.add('vcboot');setTimeout(()=>window.vcBooted(),12000)}}catch(e){}window.vcBooted=()=>document.documentElement.classList.remove('vcboot')</script><style>html.vcboot::after{content:'';position:fixed;inset:0;z-index:300;background:#fffdf8 url(/icon-192.png) center/96px no-repeat}</style><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#fffdf8"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Viva Chapada">
 <script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.vcPrompt=e});if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('/sw.js')</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script><script>
 // Preencha com os dados do seu projeto Supabase (Project Settings > API). Vazio = modo demonstração.
 window.VC_CONFIG={url:'https://zbakjpoymqlmqjhidlqq.supabase.co',key:'sb_publishable_nxvhJtjGc4BFPjV5NiZ0jw_ocMPMGsC'};window.VCON=!!(VC_CONFIG.url&&VC_CONFIG.key)
@@ -420,11 +420,11 @@ const eventKm=[[10,.5,33],[25,32,.9],[.6,10,24],[10,1,30]]
 const order=()=>events.map((_,i)=>i).sort((a,b)=>offset(a)-offset(b)||eventKm[a][pos]-eventKm[b][pos]||a-b)
 // Na simulação, um dia de espera pesa o mesmo que cinco quilômetros.
 const nearest=()=>order().sort((a,b)=>offset(a)+eventKm[a][pos]/5-offset(b)-eventKm[b][pos]/5)[0]
-let page='login',stack=[],scene=0,slide=0,group=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,pos=0,cat=-1,selected=-1,dist=50,id=1,event=2,photo=0,batch=0,accepted=false,on=true,filter=0,forecast=0,avatar='',name='Rodrigo Machado da Fonseca',msg='',day=1,scale=1.28,center=[381,307],drag=null,stamp=0
+let me=null,acc=0,watch=null,manual=false,page='login',stack=[],scene=0,slide=0,group=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,pos=0,cat=-1,selected=-1,dist=9999,id=1,event=2,photo=0,batch=0,accepted=false,on=true,filter=0,forecast=0,avatar='',name='Rodrigo Machado da Fonseca',msg='',day=1,scale=1.28,center=[381,307],drag=null,stamp=0
 const favorites=new Set(),agenda=new Set(),visits=new Set(),prefs=new Set([0,3]),packs=new Set(),ratings={},comments={},trip=[],locations=['Bonito','Agropeva','Utinga']
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const I=n=>A[n]?'<img class="ic" alt="" src="'+A[n]+'">':'<i aria-hidden="true" data-lucide="'+n+'"></i>',B=(k,t,c='')=>'<button data-k="'+k+'" class="'+c+'">'+t+'</button>',ctl=(k,n,label,c='round')=>'<button data-k="'+k+'" aria-label="'+label+'" class="'+c+'">'+I(n)+'</button>',S=t=>'<small>'+t+'</small>',H=t=>'<h2>'+t+'</h2>',P=t=>'<p>'+t+'</p>',L=(a,b)=>'<div class="line">'+a+b+'</div>',pair=(a,b)=>'<div class="pair">'+a+'<b>'+b+'</b></div>',note=t=>'<div class="note">'+t+'</div>',goBtn=(k,t,n)=>B(k,(n?I(n):'')+t,'primary'),row=(k,n,t,d='')=>B(k,I(n)+'<span class="grow">'+t+S(d)+'</span>'+I('chevron-right'),'row')
-const money=n=>n?'R$ '+n:'Grátis',km=i=>places[i][5+pos],distance=i=>km(i)>=999?'—':km(i)<1?Math.round(1000*km(i))+' m':km(i).toLocaleString('pt-BR')+' km',city=i=>places[i][11]||([2,5,7].includes(i)?'Utinga':[4,6,8].includes(i)?'Agropeva':'Bonito'),all=()=>places.map((_,i)=>i).sort((a,b)=>km(a)-km(b))
+const money=n=>n?'R$ '+n:'Grátis',km=i=>{const ll=me&&placeLL(i);if(!ll)return places[i][5+pos];const d=meters(me,ll)/1000;return d<1?Math.round(d*1000)/1000:Math.round(d*10)/10},distance=i=>km(i)>=999?'—':km(i)<1?Math.round(1000*km(i))+' m':km(i).toLocaleString('pt-BR')+' km',city=i=>places[i][11]||([2,5,7].includes(i)?'Utinga':[4,6,8].includes(i)?'Agropeva':'Bonito'),all=()=>places.map((_,i)=>i).sort((a,b)=>km(a)-km(b))
 const pic=n=>A[scenes[n]],thumb=i=>'<img class="thumb" alt="" src="'+(places[i][14]?.[0]||pic(places[i][2]))+'">',shot=(i,n)=>places[i][14]?.length?places[i][14][n%places[i][14].length]:pic((places[i][2]+[0,1,3][n])%6),heart=i=>ctl('fav:'+i,'favoritos',favorites.has(i)?'Remover dos favoritos':'Favoritar','round '+(favorites.has(i)?'fav':''))
 const placeRow=i=>'<div class="near">'+B('detail:'+i,thumb(i)+'<span class="grow">'+places[i][0]+(page==='home'?'':S(city(i)+' · '+money(places[i][3])))+'</span><em>'+distance(i)+'</em>')+heart(i)+'</div>'
 const eventRow=i=>B('event:'+i,'<span class="stamp">'+dateFmt(offset(i),{day:'2-digit'})+S(dateFmt(offset(i),{month:'short'}).toUpperCase())+'</span><span class="grow">'+events[i][0]+S(events[i][2]+' · '+(eventKm[i][pos]>=999?'':eventKm[i][pos].toLocaleString('pt-BR')+' km · ')+events[i][3].split(' ·')[0]+' · '+money(events[i][4]))+'</span>'+I('chevron-right'),'row feature')
@@ -446,19 +446,40 @@ return '<div class="banner"><button class="hero" data-k="detail:'+k+'" style="ba
 function cats(){return '<div class="cats">'+categories.map((x,k)=>B(k<5?'cat:'+k:['trip','weather','offline'][k-5],I(icons[k])+x)).join('')+'</div>'}
 function mapScreen(){
 let ids=all().filter(i=>km(i)<=dist&&(cat<0||places[i][1]===cat)),i=selected,p=places[i],a=[[381,307],[425,504],[884,627]][pos]
-return '<div class="geo"><div class="land" style="background-image:url('+A.osm+')"><span class="dot" style="left:'+a[0]/10.24+'%;top:'+a[1]/10.24+'%"></span>'+ids.map(j=>{let q=places[j];return '<button aria-label="'+q[0]+'" class="pin '+(j===i?'on':'')+'" data-k="pin:'+j+'" style="left:'+q[8]/10.24+'%;top:'+q[9]/10.24+'%"><img alt="" src="'+A['pin'+(q[10]||icons[q[1]])]+'"></button>'}).join('')+'</div><div class="maptools">'+select('cat',['Todas as categorias',...categories.slice(0,5)],cat+1)+select('radius',['2 km','10 km','50 km'],[2,10,50].indexOf(dist))+'</div><div class="rail">'+ctl('zoom:1','plus','Ampliar')+ctl('zoom:0','minus','Reduzir')+ctl('recenter','locate-fixed','Centralizar')+'</div>'+(p?'<div class="sheet">'+L(thumb(i)+'<div class="grow"><b>'+p[0]+'</b>'+S(city(i)+' · '+distance(i)+' · '+money(p[3]))+'</div>',ctl('close','x','Fechar'))+P(p[4])+L(goBtn('detail:'+i,'Ver ficha completa'),heart(i))+'</div>':ids.length?'':'<div class="sheet">Amplie o raio de busca.</div>')+'<a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>'
+return '<div class="geo"><div class="land" style="background-image:url('+A.osm+')"><span class="dot" style="left:'+a[0]/10.24+'%;top:'+a[1]/10.24+'%"></span>'+ids.map(j=>{let q=places[j];return '<button aria-label="'+q[0]+'" class="pin '+(j===i?'on':'')+'" data-k="pin:'+j+'" style="left:'+q[8]/10.24+'%;top:'+q[9]/10.24+'%"><img alt="" src="'+A['pin'+(q[10]||icons[q[1]])]+'"></button>'}).join('')+'</div><div class="maptools">'+select('cat',['Todas as categorias',...categories.slice(0,5)],cat+1)+select('radius',['2 km','10 km','50 km','Todos'],[2,10,50,9999].indexOf(dist))+'</div><div class="rail">'+ctl('zoom:1','plus','Ampliar')+ctl('zoom:0','minus','Reduzir')+ctl('recenter','locate-fixed','Centralizar')+'</div>'+(p?'<div class="sheet">'+L(thumb(i)+'<div class="grow"><b>'+p[0]+'</b>'+S(city(i)+' · '+distance(i)+' · '+money(p[3]))+'</div>',ctl('close','x','Fechar'))+P(p[4])+L(goBtn('detail:'+i,'Ver ficha completa'),heart(i))+'</div>':ids.length?'':'<div class="sheet">Amplie o raio de busca.</div>')+'<a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>'
 }
 // A imagem antiga é o mosaico OSM z12 a partir do tile (1577,2184); isso converte pixel em coordenada.
 const pxLL=(x,y)=>{const n=1048576;return [Math.atan(Math.sinh(Math.PI*(1-2*(2184*256+y)/n)))*180/Math.PI,(1577*256+x)/n*360-180]}
 const placeLL=j=>{const q=places[j];if(!q)return null;const d=q[13]||{};return d.lat!=null&&d.lng!=null?[d.lat,d.lng]:q[8]!=null&&q[9]!=null?pxLL(q[8],q[9]):null}
-let lmap,mapEl,marks,shown
+let lmap,mapEl,marks,shown,following=true
 function realMap(geo){const M=window.L
-if(!lmap){mapEl=document.createElement('div');mapEl.className='lmap';geo.prepend(mapEl);lmap=M.map(mapEl,{zoomControl:false,attributionControl:false,minZoom:9,maxZoom:18}).setView(pxLL(381,307),13);M.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(lmap);marks=M.layerGroup().addTo(lmap)}
+if(!lmap){mapEl=document.createElement('div');mapEl.className='lmap';geo.prepend(mapEl);lmap=M.map(mapEl,{zoomControl:false,attributionControl:false,minZoom:9,maxZoom:18}).setView(me||pxLL(...center),me?15:13);shown=center;M.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(lmap);marks=M.layerGroup().addTo(lmap);lmap.on('dragstart',()=>following=false)}
 geo.querySelector('.land')?.remove();if(mapEl.parentNode!==geo)geo.prepend(mapEl);lmap.invalidateSize({animate:false});marks.clearLayers()
 const add=(ll,html,z)=>M.marker(ll,{icon:M.divIcon({className:'vcm',html,iconSize:[0,0]}),keyboard:false,zIndexOffset:z}).addTo(marks)
-add(pxLL(...[[381,307],[425,504],[884,627]][pos]),'<span class="dot"></span>',0)
+if(me){M.circle(me,{radius:acc,weight:1,color:'#267aed',fillOpacity:.1,interactive:false}).addTo(marks);add(me,'<span class="dot"></span>',500)}
 all().filter(i=>km(i)<=dist||km(i)>=999).filter(i=>cat<0||places[i][1]===cat).forEach(j=>{const q=places[j],ll=placeLL(j);if(ll)add(ll,'<button aria-label="'+q[0]+'" class="pin '+(j===selected?'on':'')+'" data-k="pin:'+j+'"><img alt="" src="'+A['pin'+(q[10]||icons[q[1]])]+'"></button>',j===selected?1000:100)})
-if(shown!==center){shown=center;const s=selected>=0&&placeLL(selected),c=s||(center[0]!=null?pxLL(...center):null);if(c){lmap.setView(c,lmap.getZoom(),{animate:false});if(s)lmap.panBy([0,90],{animate:false})}}}
+if(shown!==center){shown=center;const s=selected>=0&&placeLL(selected),c=s||(me&&following?me:center[0]!=null?pxLL(...center):null);if(c){lmap.setView(c,lmap.getZoom(),{animate:false});if(s)lmap.panBy([0,90],{animate:false})}}}
+function meters(a,b){const r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2),y=Math.sin((b[1]-a[1])*r/2);return 12742000*Math.asin(Math.sqrt(x*x+Math.cos(a[0]*r)*Math.cos(b[0]*r)*y*y))}
+function locate(asked){if(asked)manual=false;if(manual||watch!==null||!navigator.geolocation)return
+watch=navigator.geolocation.watchPosition(g=>{const now=[g.coords.latitude,g.coords.longitude],first=!me;if(!first&&meters(me,now)<10&&Math.abs(acc-g.coords.accuracy)<20)return
+me=now;acc=g.coords.accuracy;if(lmap&&following&&selected<0)lmap.setView(me,first?15:lmap.getZoom(),{animate:false});if(page==='map'){if(!drag)first?draw():reposition()}else if(first&&['home','explore'].includes(page))draw()},
+e=>{navigator.geolocation.clearWatch(watch);watch=null;manual=true;if(page==='map')toast(e.code===1?'Permita o acesso à localização no navegador.':'Não foi possível obter sua localização.')},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}
+function stopLocate(){manual=true;if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;me=null}
+let wx={},wxBusy=''
+const wxKind=(c,day=1)=>c>=95?['cloud-rain','Tempestade']:c>=80?['cloud-rain','Pancadas de chuva']:c>=61?['cloud-rain','Chuva']:c>=51?['cloud-rain','Garoa']:c>=45?['cloud','Neblina']:c===3?['cloud','Nublado']:c===2?['clima','Parcialmente nublado']:c===1?['clima','Poucas nuvens']:[day?'sun':'moon','Céu limpo']
+function loadWeather(key,ll){wxBusy=key
+fetch('https://api.open-meteo.com/v1/forecast?latitude='+ll[0]+'&longitude='+ll[1]+'&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=5')
+.then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{wx[key]={at:Date.now(),d}}).catch(()=>{wx[key]={at:Date.now(),error:true}}).finally(()=>{wxBusy='';if(page==='weather')draw()})}
+function weatherView(){
+const ll=(me||pxLL(...[[381,307],[425,504],[884,627]][pos])).map(v=>v.toFixed(2)),key=ll.join(),w=wx[key],place=me?'Sua localização':locations[pos]
+if((!w||Date.now()-w.at>(w.error?30000:900000))&&wxBusy!==key)loadWeather(key,ll)
+if(!w||(w.error&&wxBusy===key))return H('Clima')+P('Carregando a previsão de '+place+'…')
+if(w.error)return H('Clima')+P('Não foi possível carregar a previsão. Verifique a internet.')+goBtn('weather','Tentar novamente')
+const {current:c,hourly:h,daily:y}=w.d,hm=t=>t.slice(11,16).replace(':','h'),deg=v=>Math.round(v)+'°',start=Math.max(0,h.time.findIndex(t=>t>=c.time.slice(0,13)))
+const cell=(t,icon,a,b)=>'<span>'+S(t)+I(icon)+S(a)+(b?S(b):'')+'</span>'
+const list=forecast?y.time.map((t,j)=>cell(j?new Date(t+'T12:00').toLocaleDateString('pt-BR',{weekday:'short'}).replace('.',''):'Hoje',wxKind(y.weather_code[j])[0],deg(y.temperature_2m_max[j])+' / '+deg(y.temperature_2m_min[j]),(y.precipitation_probability_max[j]??0)+'%'))
+:[0,1,2,3,4].map(n=>start+n*2).map(i=>cell(h.time[i].slice(11,13)+'h',wxKind(h.weather_code[i],h.is_day[i])[0],deg(h.temperature_2m[i]),(h.precipitation_probability[i]??0)+'%'))
+return H('Clima')+'<div class="pass" style="background-image:linear-gradient(90deg,'+(dim?'#062e37e6,#06334766':'#f5faf6fc,#edf7f1e8 65%,#eaf6efb8')+'),url('+pic(0)+')">'+S(place+' · agora')+'<div style="font:550 44px Arial,sans-serif">'+Math.round(c.temperature_2m)+'°C</div>'+wxKind(c.weather_code,c.is_day)[1]+P('Chuva '+(h.precipitation_probability[start]??0)+'% · Umidade '+c.relative_humidity_2m+'% · Vento '+Math.round(c.wind_speed_10m)+' km/h')+'</div>'+pair('Nascer do sol',hm(y.sunrise[0]))+pair('Pôr do sol',hm(y.sunset[0]))+tabs('forecast',['Por hora','5 dias'],forecast)+'<div class="stats">'+list.join('')+'</div>'+S('Porcentagem: chance de chuva.')+'<p><a href="https://open-meteo.com/" target="_blank" rel="noopener">Dados de Open-Meteo.com (CC BY 4.0)</a></p>'}
 function reposition(){let geo=tour.querySelector('.geo');if(!geo)return;if(window.L)return realMap(geo);let w=geo.clientWidth,h=geo.clientHeight,z=1024*scale,x=Math.max(w-z,Math.min(0,w/2-center[0]*scale)),y=Math.max(h-z,Math.min(0,h/2-center[1]*scale));center=[(w/2-x)/scale,(h/2-y)/scale];Object.assign(geo.querySelector('.land').style,{left:x+'px',top:y+'px',width:z+'px',height:z+'px'})}
 function info(p,shop){const d=p[13]||{},row=(a,b)=>b?pair(a,esc(b)):'';return shop?row('Telefone',d.phone)+pair('Preço médio',money(p[3]))+(d.phone?B('contact','WhatsApp','secondary'):'')+(d.menu?'<h3>Cardápio e serviços</h3>'+P(esc(d.menu)):''):pair('Entrada',money(p[3]))+row('Sinal de celular',d.signal)+row('Internet',d.web)+row('Guia',d.guide)+(d.notes?note(esc(d.notes)):'')}
 function content(){
@@ -469,31 +490,31 @@ case 'explore':{
 let ids=allIds.filter(i=>cat<0||places[i][1]===cat)
 return H('Explorar')+select('cat',['Todas as categorias',...categories.slice(0,5)],cat+1)+P(ids.length+' lugares · Mais próximos primeiro')+ids.slice(batch*5,batch*5+5).map(placeRow).join('')+L(batch?B('prevBatch','‹ Anterior'):'<span></span>',batch*5+5<ids.length?B('nextBatch','Próxima ›'):'')}
 case 'map':return mapScreen()
-case 'events':return L(H('Eventos'),B('agenda','Minha agenda'))+S('Próximos eventos · Datas simuladas')+tabs('filter',['Região',...locations],filter)+(order().filter(i=>!filter||events[i][2]===locations[filter-1]).map(eventRow).join('')||P('Sem eventos.'))
+case 'events':return L(H('Eventos'),B('agenda','Minha agenda'))+S(window.VCON?'Próximos eventos':'Próximos eventos · Datas simuladas')+tabs('filter',['Região',...locations],filter)+(order().filter(i=>!filter||events[i][2]===locations[filter-1]).map(eventRow).join('')||P('Sem eventos.'))
 case 'event':return '<img class="gallery" alt="" src="'+(e[7]?.[0]||pic(e[5]))+'">'+H(e[0])+P(schedule(event)+' · '+e[2]+' · '+money(e[4]))+e[3].split('|').map(t=>pair(...t.split(' · '))).join('')+goBtn('saveEvent',agenda.has(event)?'Remover da agenda':'Adicionar à agenda','eventos')+B('share','Compartilhar','secondary')
 case 'agenda':return H('Minha agenda')+(order().filter(i=>agenda.has(i)).map(eventRow).join('')||P('Salve seus eventos favoritos aqui.'))+goBtn('tab:events','Ver eventos')
 case 'detail':return '<div class="banner"><img class="gallery" alt="Paisagem ilustrativa" src="'+shot(id,photo)+'">'+ctl('pause',paused?'play':'pause',paused?'Retomar fotos':'Pausar fotos','over top')+ctl('photo','chevron-right','Próxima imagem','over bottom')+'</div>'+L(H(p[0]),heart(id))+'<small class="photoCount">'+city(id)+' · '+distance(id)+' · '+(photo+1)+'/3</small>'+P(p[4])+'<div class="tools">'+goBtn('gps','Como chegar','localizacao')+B('add',I('roteiro')+(trip.some(x=>x.id===id)?' Ver roteiro':' Roteiro'),'secondary')+'</div>'+L('<div class="stars">'+[1,2,3,4,5].map(n=>B('rate:'+n,I('star'),n<=ratings[id]?'on':'')).join('')+'</div>',ratings[id]?B('comment','Comentar'):S('Avaliar'))+(comments[id]?P(esc(comments[id])):'')+(window.VCON?info(p,isShop):isShop?pair('Telefone','(75) 9XXXX-010'+id)+pair('Preço médio',money(p[3]))+B('contact','WhatsApp · Simular contato','secondary')+P(id===9?'Hospedagem com café da manhã.':'Cardápio')+(id===1?pair('Café coado','R$ 6')+pair('Bolo de milho','R$ 8'):id===4?pair('Galinha caipira','R$ 32')+pair('Suco','R$ 6'):''):pair('Entrada',money(p[3]))+pair('Sinal de celular',id%2?'Fraco':'Intermitente')+pair('Internet',id===8?'Wi-Fi':'Sem acesso')+pair('Guia',id%2?'Opcional':'Obrigatório')+note('Aviso de exemplo · Confirme as condições de acesso antes de sair.'))+B('checkin',visits.has(id)?'Visita registrada':window.VCON?'Fazer check-in':'Simular check-in','secondary')
 case 'comment':return H('Comentário opcional')+'<textarea id="text18" rows="4" aria-label="Comentário">'+esc(comments[id]||'')+'</textarea>'+goBtn('commentSave','Salvar')
 case 'gps':return H('Como chegar')+P(p[0])+['Google Maps','Waze','Mapas da Apple'].map((n,i)=>row('route:'+i,'localizacao',n,'Simular envio do destino')).join('')
-case 'location':return H('Localização simulada')+locations.map((x,i)=>row('setPos:'+i,i===pos?'check':'localizacao',x+' · BA')).join('')
-case 'profile':return '<div class="profile">'+face()+'<div class="grow"><h3>'+esc(name)+'</h3>'+(biz.querySelector('#vc17').dataset.verified==='true'?S(I('verificado')+' Empreendedor verificado'):'')+B('edit','Editar perfil')+'</div></div><div class="pass" style="background-image:linear-gradient(90deg,'+(dim?'#052f2ae0,#062c2177':'#f5faf6fc,#edf7f1e8 65%,#eaf6efb8')+'),url('+pic(scene)+')">'+H('Passaporte Viva Chapada')+P(visits.size+' de '+places.length+' lugares visitados')+B('pass','Ver conquistas →')+'</div>'+[['Meus lugares',[['favorites','favoritos','Favoritos'],['trip','roteiro','Meu roteiro'],['agenda','eventos','Minha agenda']]],['Na região',[['weather','clima','Clima e acesso'],['offline','offline','Modo offline']]],['Preferências',[['theme',dim?'sun':'moon',dim?'Usar tema claro':'Usar tema escuro'],['background','galeria','Plano de fundo'],['alerts','notificacoes','Notificações']]],['Para negócios',[['business','comercios','Área do empreendedor'],...(window.VCADMIN?[['admin','shield','Administração']]:[])]],['Conta',[['terms','file-text','Termos de Serviço'],['privacy','shield','Privacidade'],['logout','log-out','Sair']]]].map(([t,l])=>'<h3 class="group">'+t+'</h3>'+l.map(x=>row(...x)).join('')).join('')
+case 'location':return H(window.VCON?'Localização':'Localização simulada')+row('useGps','localizacao','Usar minha localização')+locations.map((x,i)=>row('setPos:'+i,i===pos?'check':'localizacao',x+' · BA')).join('')
+case 'profile':return '<div class="profile">'+face()+'<div class="grow"><h3>'+esc(name)+'</h3>'+(biz.querySelector('#vc17').dataset.verified==='true'?S(I('verificado')+' Empreendedor verificado'):'')+B('edit','Editar perfil')+'</div></div><div class="pass" style="background-image:linear-gradient(90deg,'+(dim?'#052f2ae0,#062c2177':'#f5faf6fc,#edf7f1e8 65%,#eaf6efb8')+'),url('+pic(scene)+')">'+H('Passaporte Viva Chapada')+P(visits.size+' de '+places.length+' lugares visitados')+B('pass','Ver conquistas →')+'</div>'+[['Meus lugares',[['favorites','favoritos','Favoritos'],['trip','roteiro','Meu roteiro'],['agenda','eventos','Minha agenda']]],['Na região',[['weather','clima','Clima'],['offline','offline','Modo offline']]],['Preferências',[['theme',dim?'sun':'moon',dim?'Usar tema claro':'Usar tema escuro'],['background','galeria','Plano de fundo'],['alerts','notificacoes','Notificações']]],['Para negócios',[['business','comercios','Área do empreendedor'],...(window.VCADMIN?[['admin','shield','Administração']]:[])]],['Conta',[['terms','file-text','Termos de Serviço'],['privacy','shield','Privacidade'],['logout','log-out','Sair']]]].map(([t,l])=>'<h3 class="group">'+t+'</h3>'+l.map(x=>row(...x)).join('')).join('')
 case 'background':return H('Plano de fundo')+P('Escolha a paisagem do login e do passaporte.')+'<img class="gallery" alt="" src="'+pic(scene)+'">'+P(titles[scene])+thumbs()+goBtn('back','Concluir')
 case 'edit':return H('Meu perfil')+'<label>Nome completo<input id="name18" value="'+esc(name)+'"></label><label>Foto<input id="avatar18" type="file" accept="image/*"></label>'+goBtn('saveName','Salvar perfil')
 case 'pass':return H('Passaporte')+P(visits.size?'Primeira conquista · Visitante da Chapada':'Registre uma visita para ganhar o primeiro selo.')+[...visits].map(placeRow).join('')
 case 'alerts':return H('Notificações')+P(on?'Ativadas na simulação':'Desativadas pelo sino')+['Eventos','Ofertas','Novos locais','Favoritos','Clima','Fim de semana'].map((x,i)=>row('pref:'+i,prefs.has(i)?'toggle-right':'toggle-left',x)).join('')
 case 'favorites':return H('Favoritos')+([...favorites].map(placeRow).join('')||P('Use o coração para guardar lugares.'))+goBtn('explore','Explorar')
 case 'offline':return H('Modo offline')+P('Pacotes simulados de mapas e contatos.')+locations.map((x,j)=>row('pack:'+j,packs.has(j)?'check':'offline',x,packs.has(j)?'Remover pacote':'Simular download')).join('')
-case 'weather':return H('Clima e acesso')+'<div class="pass" style="background-image:linear-gradient(90deg,'+(dim?'#062e37e6,#06334766':'#f5faf6fc,#edf7f1e8 65%,#eaf6efb8')+'),url('+pic(0)+')">'+S(locations[pos]+' · Simulação')+'<div style="font:550 44px Arial,sans-serif">'+[24,22,25][pos]+'°C</div>Parcialmente nublado'+P('Chuva 40% · Umidade 68% · Vento 12 km/h')+'</div>'+pair('Nascer do sol','5h15')+pair('Pôr do sol','18h10')+tabs('forecast',['Por hora','5 dias'],forecast)+'<div class="stats">'+(forecast?['Hoje',...[1,2,3,4].map(n=>dateFmt(n,{weekday:'short'}))]:[0,1,2,3,4].map(n=>(baseDate().getHours()+n*2)%24+'h')).map((t,j)=>'<span>'+S(t)+I(['clima','cloud-rain','sun','cloud','moon'][j])+S(([24,22,25][pos]+(forecast?j:0-j))+'°')+'</span>').join('')+'</div>'+note('Dados fictícios · Sem monitoramento em tempo real.')
+case 'weather':return weatherView()
 case 'trip':return H('Meu roteiro')+pair('Previsão de gastos',money(trip.reduce((a,x)=>a+places[x.id][3],0)))+tabs('day',['Dia 1','Dia 2','Dia 3'],day-1)+(trip.filter(x=>x.day===day).map(x=>L(B('detail:'+x.id,places[x.id][0]),B('remove:'+x.id,'Remover'))).join('')||P('Escolha um local para este dia.'))+goBtn('explore','Adicionar parada')+(trip.length?B('share','Compartilhar roteiro','secondary'):'')
 case 'share':return H('Compartilhar')+P(stack.at(-1)?.page==='trip'?[...trip].sort((a,b)=>a.day-b.day).map(x=>'Dia '+x.day+' · '+places[x.id][0]).join(' / '):e[0]+' · '+schedule(event)+' · '+e[2])+goBtn('contact','Simular WhatsApp')
-case 'terms':case 'privacy':return H(page==='terms'?'Termos de Serviço':'Política de Privacidade')+P('Minuta para demonstração · Viva Chapada')+(page==='terms'?'<h3>Uso do guia</h3>'+P('Lugares, contatos, eventos e valores são exemplos. Não use o mapa ou os avisos simulados para orientar deslocamentos.')+'<h3>Participação</h3>'+P('Use fotos autorizadas, respeite outros visitantes e evite expor informações pessoais. A prévia não realiza compras nem reservas.'):P(window.VCON?'Guardamos seu nome, foto, favoritos, roteiro, agenda, avaliações, check-ins e cadastros. Seu nome aparece nas suas avaliações, e as fotos enviadas em cadastros são públicas. A localização é usada apenas no check-in e não é armazenada. Para excluir sua conta e seus dados, fale com a equipe.':'O acesso Google, o GPS e as notificações são simulados. As preferências, fotos e avaliações ficam na sessão de demonstração. A escolha do tema pode ficar salva neste dispositivo. Feche a prévia para descartar os demais dados.'))
+case 'terms':case 'privacy':return H(page==='terms'?'Termos de Serviço':'Política de Privacidade')+P('Minuta para demonstração · Viva Chapada')+(page==='terms'?'<h3>Uso do guia</h3>'+P('Lugares, contatos, eventos e valores são exemplos. Não use o mapa ou os avisos simulados para orientar deslocamentos.')+'<h3>Participação</h3>'+P('Use fotos autorizadas, respeite outros visitantes e evite expor informações pessoais. A prévia não realiza compras nem reservas.'):P(window.VCON?'Guardamos seu nome, foto, favoritos, roteiro, agenda, avaliações, check-ins e cadastros. Seu nome aparece nas suas avaliações, e as fotos enviadas em cadastros são públicas. Sua localização é usada no mapa, nas distâncias, no check-in e no clima (arredondada, enviada ao Open-Meteo); não a armazenamos. O mapa vem do OpenStreetMap. Para excluir sua conta e seus dados, fale com a equipe.':'O acesso Google, o GPS e as notificações são simulados. As preferências, fotos e avaliações ficam na sessão de demonstração. A escolha do tema pode ficar salva neste dispositivo. Feche a prévia para descartar os demais dados.'))
 }}
 const tabsKey=['home','explore','map','events','profile']
 let rendered=''
-function draw(){if(rendered!==page){root.querySelector('.toast18')?.remove();if(root.getBoundingClientRect().top<-40)root.scrollIntoView({block:'start'});rendered=page}root.classList.toggle('dim',dim);
+function draw(){if(page!=='login')locate();if(rendered!==page){root.querySelector('.toast18')?.remove();if(root.getBoundingClientRect().top<-40)root.scrollIntoView({block:'start'});rendered=page}root.classList.toggle('dim',dim);
 tour.hidden=page==='business';biz.hidden=!tour.hidden
 if(tour.hidden){root._vcUser={name,avatar,initials:name.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()};biz.querySelector('#vc17').dispatchEvent(new Event('identity'));return}
-let header='<div class="bar">'+logo(false)+''+B('location',locations[pos]+I('chevron-down'),'location')+ctl('bell',on?'notificacoes':'bell-off','Ativar ou desativar notificações')+B('profile',face(),'round')+'</div>'
+let header='<div class="bar">'+logo(false)+''+B('location',(me?'Perto de mim':locations[pos])+I('chevron-down'),'location')+ctl('bell',on?'notificacoes':'bell-off','Ativar ou desativar notificações')+B('profile',face(),'round')+'</div>'
 let menu='<nav>'+tabsKey.map((n,i)=>B('tab:'+n,I(['inicio','explorar','mapa','eventos','perfil'][i])+['Início','Explorar','Mapa','Eventos','Perfil'][i],(page===n||(!tabsKey.includes(page)&&stack[0]?.page===n))?'active':'')).join('')+'</nav>'+S('Demonstração · Dados e posições fictícios')
 tour.innerHTML=page==='login'?login():stack[0]?.page==='login'?'<div class="legal">'+back+content()+'</div>':header+'<main>'+(stack.length?back:'')+(msg?note(msg):'')+content()+'</main>'+menu.replace('<small>','<small class="foot">')
 msg=''
@@ -506,15 +527,15 @@ if(window.lucide)lucide.createIcons()
 function toast(t){root.querySelector('.toast18')?.remove();let el=document.createElement('div');el.setAttribute('role','status');el.className='toast18';el.textContent=t;root.querySelector('.phone').append(el);setTimeout(()=>el.remove(),2000)}
 function go(p){stack.push({page,cat,id,event,batch});page=p}
 function previous(){let state=stack.pop();if(state)({page,cat,id,event,batch}=state);else page='home'}
-function resetMap(){center=[[381,307],[425,504],[884,627]][pos];selected=-1;scale=1.28}
+function resetMap(){center=[[381,307],[425,504],[884,627]][pos];selected=-1;scale=1.28;following=true}
 function toggle(s,j){s.has(j)?s.delete(j):s.add(j)}
 root.addEventListener('change',e=>{
 if(e.target.id==='accept18'){accepted=e.target.checked;tour.querySelector('.err').hidden=true}
 let v=e.target.dataset.change
 if(!v)return
-if(v==='cat'){cat=+e.target.value-1;batch=0}else dist=[2,10,50][+e.target.value]
+if(v==='cat'){cat=+e.target.value-1;batch=0}else dist=[2,10,50,9999][+e.target.value]
 selected=-1
-if(page==='map'){let i=all().find(i=>(cat<0||places[i][1]===cat)&&km(i)<=dist);if(i!=null)center=places[i].slice(8,10)}
+if(page==='map'){following=false;let i=all().find(i=>(cat<0||places[i][1]===cat)&&km(i)<=dist);if(i!=null)center=places[i].slice(8,10)}
 draw()
 })
 root.addEventListener('click',e=>{
@@ -527,7 +548,7 @@ case 'theme':dim=!dim;try{localStorage.setItem('viva.theme',dim?'dark':'light')}
 case 'scene':scene=j;break
 case 'signin':if(!accepted){let err=tour.querySelector('.err');err.hidden=false;err.textContent='Marque a caixa de aceite para entrar.';return}page='home';slide=all().findIndex(i=>places[i][2]===scene);break
 case 'logout':stack=[];page='login';accepted=false;cat=-1;batch=filter=0;resetMap();break
-case 'tab':dist=50;stack=[];page=v;cat=-1;batch=filter=0;resetMap();break
+case 'tab':dist=9999;stack=[];page=v;cat=-1;batch=filter=0;resetMap();break
 case 'profile':page='profile';stack=[];cat=-1;batch=0;break
 case 'bell':on=!on;b.innerHTML=I(on?'notificacoes':'bell-off');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Desativar notificações':'Ativar notificações');if(window.lucide)lucide.createIcons();if(page==='alerts')draw();toast(on?'Notificações ativadas':'Notificações desativadas');return
 case 'pause':paused=!paused;tick=0;break
@@ -536,14 +557,14 @@ case 'turn':group=1-group;break
 case 'cat':go('explore');cat=j;batch=0;break
 case 'nextBatch':batch++;break
 case 'prevBatch':batch--;break
-case 'setPos':pos=j;previous();resetMap();slide=batch=0;break
+case 'setPos':stopLocate();pos=j;previous();resetMap();slide=batch=0;break
 case 'detail':go('detail');id=j;photo=0;break
 case 'photo':photo=(photo+1)%3;break
 case 'fav':toggle(favorites,j);break
 case 'pin':selected=j;center=[places[j][8],places[j][9]+65/scale];break
 case 'close':selected=-1;break
 case 'zoom':if(lmap){j?lmap.zoomIn():lmap.zoomOut();return}scale=Math.max(.68,Math.min(3,scale*(j?1.25:.8)));break
-case 'recenter':resetMap();break
+case 'useGps':locate(true);go('home');break;case 'recenter':selected=-1;locate(true);following=true;if(me&&lmap){lmap.setView(me,16);break}resetMap();break
 case 'event':go('event');event=j;break
 case 'saveEvent':toggle(agenda,event);break
 case 'filter':filter=j;break
@@ -818,14 +839,15 @@ async function openAdmin(){
 // ---------- início ----------
 const script=document.createElement('script')
 script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js'
-script.onerror=()=>toast('Sem conexão com o servidor.')
+script.onerror=()=>{window.vcBooted();toast('Sem conexão com o servidor.')}
 script.onload=async()=>{
   db=window.supabase.createClient(window.VC_CONFIG.url,window.VC_CONFIG.key)
   const {data:{session}}=await db.auth.getSession()
-  if(!session)return
+  if(!session){window.vcBooted();return}
   user=session.user
   try{await load();T.set({page:'home'});T.draw();Z.draw()}
   catch(e){console.error(e);toast('Erro ao carregar os dados: '+e.message)}
+  window.vcBooted()
 }
 document.head.append(script)
 })()
@@ -875,6 +897,97 @@ box.querySelector('[data-go]').onclick=async()=>{
  p.textContent=inApp?'Abra este endereço no Chrome ou no Safari para instalar.':ios?'No iPhone: toque no botão Compartilhar do navegador e depois em "Adicionar à Tela de Início".':'Abra o menu ⋮ do navegador e toque em "Instalar app" ou "Adicionar à tela inicial".'
 }
 addEventListener('appinstalled',()=>box.remove())
+})()
+</script>
+<style>
+.vcnative{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important}
+#chap18 .vcfield{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-width:0;min-height:44px;padding:9px 12px;border:1px solid var(--l,#d5ded3);border-radius:12px;background:#fffdf8;color:#123e35;font:500 13px Arial,sans-serif;text-align:left;-webkit-tap-highlight-color:transparent}
+#chap18 .phone a{color:var(--g,#09634d)}
+#chap18 button{-webkit-tap-highlight-color:transparent}
+#chap18 .vcfield::after{content:'';flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+#chap18.dim .vcfield{background:#203e35;color:#edfff6;border-color:#314d45}
+.vcsheet{--bg:#fffdf8;--fg:#123e35;--g:#09634d;--l:#e1e8df;--p:#edf4ec;--on:#fff;position:fixed;inset:0;z-index:250;background:#04141099;display:flex;align-items:flex-end;justify-content:center;font:14px/1.4 Arial,sans-serif}
+.vcsheet.dim{--bg:#14291f;--fg:#edf7f0;--g:#93e5bd;--l:#314d45;--p:#203e35;--on:#0e231e}
+.vcsheet .card{width:100%;max-width:480px;max-height:78dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);border-radius:22px 22px 0 0;padding:6px 14px calc(14px + env(safe-area-inset-bottom))}
+.vcsheet header{display:flex;align-items:center;justify-content:space-between;padding:6px 2px}.vcsheet header b{font-size:16px}.vcsheet .body{overflow:auto;min-height:0}
+.vcsheet button{min-height:44px;min-width:44px;border:0;border-radius:12px;background:none;color:inherit;font:600 14px Arial,sans-serif;cursor:pointer}.vcsheet button:disabled{opacity:.3}
+.vcsheet .body>.opt{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 12px;text-align:left}
+.vcsheet .opt.on{background:var(--p);color:var(--g);font-weight:800}.vcsheet .body>.opt.on::after{content:'✓'}
+.vcsheet .time{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vcsheet .time>div{max-height:38dvh;overflow:auto;display:grid;gap:2px}
+.vcsheet .ok{width:100%;margin-top:10px;background:var(--g);color:var(--on)}
+.vcsheet .month{display:flex;align-items:center;justify-content:space-between}.vcsheet .days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.vcsheet .days button{min-width:0;padding:0}.vcsheet .days .on{background:var(--g);color:var(--on)}
+#chap18 .toast18{display:flex;align-items:center;gap:10px;top:auto;bottom:84px;width:calc(100% - 24px);max-width:400px;box-sizing:border-box;position:fixed;background:#fffdf8;color:#123e35;border:1px solid #d5ded3;border-radius:16px;padding:12px 14px;box-shadow:0 8px 28px #061e2440;font:600 13px/1.4 Arial,sans-serif}
+#chap18 .toast18::before{content:'';flex:none;width:28px;height:28px;border-radius:8px;background:url(/icon-192.png) center/cover}
+#chap18.dim .toast18{background:#203e35;color:#edfff6;border-color:#314d45}
+</style>
+<script>
+// Menus, listas, data e hora no visual do app (no lugar das janelas nativas do aparelho).
+(()=>{
+const app=document.getElementById('chap18')
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+const SEL='select,input[type=date],input[type=time]'
+const nameOf=f=>f.getAttribute('aria-label')||f.closest('label')?.childNodes[0]?.textContent.trim()||'Escolha'
+const text=f=>f.tagName==='SELECT'?(f.options[f.selectedIndex]?.text||'Escolher'):f.value?(f.type==='date'?f.value.split('-').reverse().join('/'):f.value):(f.type==='date'?'dd/mm/aaaa':'--:--')
+let close=()=>{}
+function sheet(title){
+  close()
+  const back=el('div','vcsheet'+(app.classList.contains('dim')?' dim':'')),card=el('div','card'),head=el('header'),x=el('button',null,'✕'),body=el('div','body'),last=document.activeElement
+  x.type='button';x.setAttribute('aria-label','Fechar');head.append(el('b',null,title),x);card.append(head,body);back.append(card)
+  card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-label',title)
+  const esc=e=>e.key==='Escape'&&close()
+  close=()=>{back.remove();removeEventListener('keydown',esc);close=()=>{};last?.isConnected&&last.focus()}
+  back.onclick=e=>{if(e.target===back)close()};x.onclick=()=>close();addEventListener('keydown',esc)
+  document.body.append(back);return body
+}
+function set(f,v,proxy){
+  if(f.tagName==='SELECT')f.selectedIndex=v;else f.value=v
+  proxy.textContent=text(f);close()
+  f.dispatchEvent(new Event('input',{bubbles:true}));f.dispatchEvent(new Event('change',{bubbles:true}))
+}
+function option(label,on,fn){const b=el('button','opt'+(on?' on':''),label);b.type='button';b.setAttribute('aria-pressed',on);b.onclick=fn;return b}
+function open(f,proxy){
+  const body=sheet(nameOf(f))
+  if(f.tagName==='SELECT'){[...f.options].forEach((o,i)=>body.append(option(o.text,i===f.selectedIndex,()=>set(f,i,proxy))));return body.querySelector('.on')?.focus()}
+  if(f.type==='time'){
+    let [h,m]=(f.value||'08:00').split(':')
+    const cols=el('div','time'),ok=el('button','ok','Confirmar');ok.type='button';ok.onclick=()=>set(f,h+':'+m,proxy)
+    const col=(n,step,cur,pick)=>{const c=el('div');for(let i=0;i<n;i+=step){const v=String(i).padStart(2,'0');c.append(option(v,v===cur,e=>{pick(v);c.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b===e.target);b.setAttribute('aria-pressed',b===e.target)})}))}return c}
+    cols.append(col(24,1,h,v=>h=v),col(60,5,m,v=>m=v));body.append(cols,ok)
+    return cols.querySelectorAll('.on').forEach(b=>b.scrollIntoView({block:'center'}))
+  }
+  let d=f.value?new Date(f.value+'T12:00'):new Date();d.setDate(1)
+  const paint=()=>{
+    body.textContent=''
+    const bar=el('div','month'),p=el('button',null,'‹'),n=el('button',null,'›'),grid=el('div','days')
+    p.type=n.type='button';p.setAttribute('aria-label','Mês anterior');n.setAttribute('aria-label','Próximo mês')
+    p.onclick=()=>{d.setMonth(d.getMonth()-1);paint()};n.onclick=()=>{d.setMonth(d.getMonth()+1);paint()}
+    bar.append(p,el('b',null,d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())),n)
+    'DSTQQSS'.split('').forEach(c=>grid.append(el('span',null,c)))
+    for(let i=0;i<d.getDay();i++)grid.append(el('span'))
+    const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()
+    for(let i=1;i<=last;i++){const v=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(i).padStart(2,'0'),b=option(String(i),v===f.value,()=>set(f,v,proxy));b.disabled=(f.min&&v<f.min)||(f.max&&v>f.max);grid.append(b)}
+    body.append(bar,grid)
+  }
+  paint()
+}
+function enhance(){
+  document.querySelectorAll(SEL).forEach(f=>{
+    if(f.dataset.vc)return
+    f.dataset.vc=1;f.tabIndex=-1;f.setAttribute('aria-hidden','true')
+    const b=el('button','vcfield',text(f));b.type='button';b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',nameOf(f)+': '+text(f))
+    b.onclick=e=>{e.preventDefault();e.stopPropagation();open(f,b)}
+    f.classList.add('vcnative');f.after(b)
+    f.form?.addEventListener('reset',()=>setTimeout(()=>b.textContent=text(f)))
+  })
+}
+// campo obrigatório vazio: aviso do app no lugar do balão do navegador
+let warned=0
+document.addEventListener('invalid',e=>{e.preventDefault();const f=e.target
+  if(Date.now()-warned<500)return;warned=Date.now()
+  const msg=(f.type==='checkbox'?'Marque o campo obrigatório.':'Preencha: '+nameOf(f)),t=el('div','toast18',msg)
+  t.setAttribute('role','alert');document.querySelector('.toast18')?.remove();app.querySelector('.phone').append(t);setTimeout(()=>t.remove(),2500)
+  const target=f.classList.contains('vcnative')?f.nextElementSibling:f;target.focus();target.scrollIntoView({block:'center'})},true)
+new MutationObserver(enhance).observe(document.body,{childList:true,subtree:true});enhance()
 })()
 </script>
 </body></html>
