@@ -115,6 +115,7 @@ if('gps' in b.dataset){const say=t=>back.querySelector('p').textContent=t;if(!na
 const HEIC_LIB=['https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js','sha384-f0j56i/85T2+bZ9Y5sSaw7lvxHImEr3LuncAm2tNkfvJdhfcNBPj7ES//QWvXCYC']
 const heicScript=()=>window.HeicTo?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=HEIC_LIB[0];s.integrity=HEIC_LIB[1];s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('rede'))};document.head.append(s)})
 const decodeImg=blob=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(blob);i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('decode'))};i.src=u})
+window.vcPhoto=f=>preparePhoto(f)
 async function preparePhoto(file){
 let buf;try{buf=await file.arrayBuffer()}catch(e){throw new Error('o aparelho não liberou o arquivo (se estiver na nuvem, baixe antes)')}
 let blob=new Blob([buf],{type:file.type}),img
@@ -163,15 +164,15 @@ if(!ok&&!['profile','request','pending','admin','fix'].includes(page))page='prof
 root.querySelector('header span').textContent=ok?'Empreendedor':'Meu perfil'
 switch(page){
 case 'profile':html=user()+hero('store','Área do empreendedor','Gerencie seu negócio, divulgue eventos e apresente lugares da Chapada.')+hint('link','1. Solicite a vinculação','Use a conta Google do seu perfil.')+hint('clipboard-check','2. Aguarde a análise','A equipe do Viva Chapada avalia o pedido.')+hint('badge-check','3. Receba o selo','A aprovação libera os três cadastros.')+action('request','Solicitar vinculação de conta','link');break
-case 'request':html=user()+line(H('Solicitar vinculação'),'')+S('Use dados fictícios para testar.')+form(select('role','Como você atua?',['Proprietário ou sócio','Representante autorizado','Organizador de eventos','Responsável por atrativo','Guia de turismo'])+field('city','Município de atuação')+field('activity','Negócio ou atividade','text',status==='fix')+'<label class="agree"><input type="checkbox" required>Confirmo que posso representar a atividade informada.</label>','Enviar solicitação');break
-case 'pending':html=user()+hero('clock','Solicitação em análise','Você poderá acessar o painel quando a equipe aprovar o pedido.')+pair('Protocolo de teste','VC-001')+pair('Atuação',application.role)+pair('Município',application.city)+'<div class="demo">'+S('Controle exclusivo desta demonstração')+B('admin','Simular análise da equipe','action soft')+'</div>';break
+case 'request':html=user()+line(H('Solicitar vinculação'),'')+(window.VCON?'':S('Use dados fictícios para testar.'))+form(select('role','Como você atua?',['Proprietário ou sócio','Representante autorizado','Organizador de eventos','Responsável por atrativo','Guia de turismo'])+field('city','Município de atuação')+field('activity','Negócio ou atividade','text',status==='fix')+'<label class="agree"><input type="checkbox" required>Confirmo que posso representar a atividade informada.</label>','Enviar solicitação');break
+case 'pending':html=user()+hero('clock','Solicitação em análise','Você poderá acessar o painel quando a equipe aprovar o pedido.')+(window.VCON?'':pair('Protocolo de teste','VC-001'))+pair('Atuação',application.role)+pair('Município',application.city)+'<div class="demo">'+S('Controle exclusivo desta demonstração')+B('admin','Simular análise da equipe','action soft')+'</div>';break
 case 'admin':html=H('Análise da solicitação')+P('Simulação da área restrita à equipe do Viva Chapada.')+pair('Conta',owner().name)+pair('Atuação',application.role)+pair('Município',application.city)+pair('Atividade',application.activity||'Não informada')+action('approve','Simular aprovação','check')+B('fix','Pedir correção','action soft');break
 case 'fix':html=user()+hero('pencil','Ajuste solicitado','Revise o município e informe a atividade que você representa.')+action('request','Revisar solicitação');break
 case 'approved':html=user()+hero('badge-check','Vinculação aprovada','Você já pode cadastrar e gerenciar empreendimentos, eventos e locais turísticos.')+action('home','Acessar área do empreendedor','arrow-right');break
 case 'home':html=user()+(list.length?line(H('Meu painel'),B('new',I('plus')+' Novo'))+'<div class="metrics">'+['Negócios','Eventos','Atrativos'].map((t,j)=>'<div><b>'+list.filter(x=>x.kind===j).length+'</b>'+S(t)+'</div>').join('')+'</div>'+line('<b>Cadastros recentes</b>',B('records','Ver todos'))+rows().slice(0,3).join(''):line(H('Novo cadastro'),'')+S('Escolha o que deseja cadastrar.')+choices())+B('demo','Ver painel com dados de exemplo','action soft');break
 case 'new':html=H('Novo cadastro')+choices();break
 case 'wizard':html=wizard();break
-case 'records':html=line(H('Meus cadastros'),B('new',I('plus')+' Novo'))+(rows().join('')||P('Nenhum cadastro nesta sessão.')+choices());break
+case 'records':html=line(H('Meus cadastros'),B('new',I('plus')+' Novo'))+(rows().join('')||P(window.VCON?'Você ainda não tem cadastros.':'Nenhum cadastro nesta sessão.')+choices());break
 case 'reply':{const rv=(record.reviews||[]).find(x=>x.uid===replyTo)||{};html=H('Responder avaliação')+(window.VCON?P(E(rv.author)+' · '+'★'.repeat(rv.stars||0))+P(E(rv.comment)):P('Ana L. · ★★★★★')+P('O café coado estava ótimo. Adorei a varanda!'))+form('<label>Sua resposta<textarea name="response" required rows="3">'+E(window.VCON?rv.reply:record.response)+'</textarea></label>','Salvar resposta');break}
 case 'record':html=line(H(names[record.kind]),B('edit',I('pencil')+' Editar'))+'<div class="strip">'+gallery(record.pics)+'</div>'+(record.kind===0&&!window.VCON?line('<b>Desempenho</b>',B('period',view?'Últimos 30 dias':'Últimos 7 dias'))+'<div class="metrics">'+['Visitas','Contatos','Favoritos'].map((t,j)=>'<div><b>'+(record.demo?(view?[1284,203,87]:[342,56,29])[j]:0)+'</b>'+S(t)+'</div>').join('')+'</div>':'')+details(record.data)+(window.VCON?(record.reviews||[]).map(r=>row('reply:'+r.uid,'star',r.author+' · '+'★'.repeat(r.stars),(r.comment||'Sem comentário')+(r.reply?' · respondida':''))).join(''):record.demo?row('reply','star','Ana L. · ★★★★★',record.response?'Editar resposta':'Responder avaliação'):'')+action('new','Novo cadastro','plus');break
 case 'account':html=user()+line(H('Vinculação'),'')+pair('Status','Aprovada')+pair('Conta',window.VCON?'Google':'Google · Simulada')+pair('Município',application.city)+pair('Atuação',application.role)+P('O selo indica a aprovação do perfil pela equipe do Viva Chapada.')+B('restart','Rever solicitação de vinculação','action soft');break
@@ -529,7 +530,7 @@ let wx={},wxBusy=''
 const wxKind=(c,day=1)=>c>=95?['cloud-rain','Tempestade']:c>=80?['cloud-rain','Pancadas de chuva']:c>=61?['cloud-rain','Chuva']:c>=51?['cloud-rain','Garoa']:c>=45?['cloud','Neblina']:c===3?['cloud','Nublado']:c===2?['clima','Parcialmente nublado']:c===1?['clima','Poucas nuvens']:[day?'sun':'moon','Céu limpo']
 function loadWeather(key,ll){wxBusy=key
 fetch('https://api.open-meteo.com/v1/forecast?latitude='+ll[0]+'&longitude='+ll[1]+'&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=5')
-.then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{wx[key]={at:Date.now(),d}}).catch(()=>{wx[key]={at:Date.now(),error:true}}).finally(()=>{wxBusy='';if(page==='weather')draw()})}
+.then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{wx[key]={at:Date.now(),d}}).catch(()=>{wx[key]={at:Date.now(),error:true}}).finally(()=>{wxBusy='';if(['weather','alerts'].includes(page))draw()})}
 function weatherView(){
 const ll=(me||ref||pxLL(...[[381,307],[425,504],[884,627]][pos])).map(v=>v.toFixed(2)),key=ll.join(),w=wx[key],place=me?'Sua localização':town||locations[pos]
 if((!w||Date.now()-w.at>(w.error?30000:900000))&&wxBusy!==key)loadWeather(key,ll)
@@ -558,6 +559,46 @@ const own=page==='detail'?places[id]?.[14]:page==='event'?events[event]?.[7]:nul
 if(own?.length)return lightbox(own,page==='detail'?photo%own.length:0)
 if(page==='detail')return lightbox([0,1,2].map(k=>shot(id,k)),photo%3)
 lightbox([im.src],0)})
+// Notificações (novidades dentro do app), modo offline, compartilhar e textos legais.
+const PREFS=['Eventos','Novos locais','Clima','Fim de semana','Respostas']
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}}
+const plainText=t=>String(t||'').replace(/&#(\d+);/g,(m,c)=>String.fromCharCode(c)).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&')
+if(window.VCON){const saved=store.get('viva.prefs2',[0,1,2,3,4]);prefs.clear();saved.forEach(i=>prefs.add(i))}
+function news(){const out=[],feed=window.VCFEED||{places:[],replies:[]},now=Date.now()
+events.forEach((ev,i)=>{const days=offset(i),wd=new Date(dateFmt(offset(i),{year:'numeric',month:'2-digit',day:'2-digit'}).split('/').reverse().join('-')+'T12:00').getDay()
+if(days<0||days>7)return;const weekend=wd===0||wd===6
+if(prefs.has(0)||(prefs.has(3)&&weekend))out.push({id:'e'+ev[6],k:'event:'+i,icon:'eventos',t:ev[0],d:(days===0?'Hoje':days===1?'Amanhã':'Em '+days+' dias')+' · '+ev[2]})})
+if(prefs.has(1))[...feed.places].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,5).forEach(p=>{const i=places.findIndex(x=>x[12]===p.id);if(i>=0&&now-Date.parse(p.at)<14*864e5)out.push({id:'p'+p.id,k:'detail:'+i,icon:'localizacao',t:places[i][0],d:'Novo lugar · '+city(i)})})
+if(prefs.has(4))feed.replies.forEach(r=>{const i=places.findIndex(x=>x[12]===r.id);if(i>=0)out.push({id:'r'+r.id+':'+r.reply.length,k:'detail:'+i,icon:'star',t:'Responderam sua avaliação',d:places[i][0]})})
+if(prefs.has(2)){const ll=(me||ref||pxLL(...[[381,307],[425,504],[884,627]][pos])).map(v=>v.toFixed(2)),key=ll.join(),w=wx[key]
+if(!w&&wxBusy!==key&&navigator.onLine)loadWeather(key,ll)
+const rain=w?.d?.daily?.precipitation_probability_max?.[0];if(rain>=60)out.push({id:'w'+new Date().toDateString(),k:'weather',icon:'clima',t:'Chance de chuva hoje: '+rain+'%',d:'Confira antes de sair para trilhas e cachoeiras'})}
+return out}
+const unread=()=>{const seen=store.get('viva.seen',[]);return news().some(n=>!seen.includes(n.id))}
+function alertsView(){const list=news();if(window.VCON){store.set('viva.seen',list.map(n=>n.id));tour.dataset.news=''}
+return H('Notificações')+(list.map(n=>row(n.k,n.icon,n.t,n.d)).join('')||P('Nenhuma novidade no momento.'))+'<h3 class="group">Quero ver</h3>'+PREFS.map((x,i)=>row('pref:'+i,prefs.has(i)?'toggle-right':'toggle-left',x)).join('')+S('Os avisos aparecem aqui quando você abre o app.')}
+// ---------- offline ----------
+let packBusy=''
+const packPhotos=t=>[...new Set([...places.filter((p,i)=>city(i).trim()===t).flatMap(p=>p[14]||[]),...events.filter(x=>x[2].trim()===t).flatMap(x=>x[7]||[])])]
+function offlineView(){const have=store.get('viva.packs',[])
+return H('Modo offline')+P('Lugares e eventos ficam salvos no aparelho a cada abertura com internet. Baixe uma cidade para guardar também as fotos. O mapa de ruas precisa de internet.')+(townList().map((t,j)=>row('pack:'+j,have.includes(t)?'check':'offline',t,packBusy===t?'Baixando…':have.includes(t)?'Baixado · toque para remover':(n=>n?n+(n>1?' fotos':' foto')+' · toque para baixar':'Sem fotos ainda · toque para salvar')(packPhotos(t).length))).join('')||P('Ainda não há lugares para baixar.'))}
+async function packToggle(j){const t=townList()[j];if(!t||packBusy)return;if(!window.caches)return toast('Este navegador não permite uso offline.')
+let have=store.get('viva.packs',[]);const cache=await caches.open('vc-pack')
+if(have.includes(t)){await Promise.all(packPhotos(t).map(u=>cache.delete(u)));store.set('viva.packs',have.filter(x=>x!==t));toast('Pacote removido.')}
+else{if(!navigator.onLine)return toast('Conecte à internet para baixar.');packBusy=t;draw()
+try{for(const u of packPhotos(t)){const r=await fetch(u,{mode:'cors'});if(!r.ok)throw 0;await cache.put(u,r)}
+store.set('viva.packs',[...have,t]);toast(t+' disponível offline.')}catch(e){toast('Não foi possível baixar tudo. Tente novamente.')}packBusy=''}
+if(page==='offline')draw()}
+// ---------- compartilhar ----------
+function shareView(e){const text=plainText(stack.at(-1)?.page==='trip'?'Meu roteiro na Chapada: '+[...trip].sort((a,b)=>a.day-b.day).map(x=>'Dia '+x.day+' · '+places[x.id][0]).join(' / '):e[0]+' · '+schedule(event)+' · '+e[2])+' '+location.origin
+window.vcShareText=text
+return H('Compartilhar')+P(esc(text))+'<a class="primary sharelink" href="https://wa.me/?text='+encodeURIComponent(text)+'" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>'+(navigator.share?B('nativeShare','Outros aplicativos','secondary'):'')}
+// ---------- textos legais ----------
+function legalView(terms){const h=t=>'<h3>'+t+'</h3>'
+return H(terms?'Termos de Serviço':'Política de Privacidade')+S('Viva Chapada · atualizado em dezembro de 2026')+(terms?
+h('Uso do guia')+P('O Viva Chapada reúne lugares e eventos informados por moradores e empreendedores. Horários, preços e condições de acesso podem mudar: confirme antes de sair.')+h('Cadastros e avaliações')+P('Publique apenas informações verdadeiras e fotos que você tem autorização para usar. Os cadastros passam por análise da equipe, que pode recusar ou remover conteúdo.')+h('Responsabilidade')+P('O app não realiza vendas nem reservas. Em trilhas e cachoeiras, avalie o clima e as condições do local e procure um guia quando indicado.'):
+h('O que guardamos')+P('Nome e foto do perfil, favoritos, roteiro, agenda, avaliações, check-ins e cadastros. Seu nome aparece nas suas avaliações, e as fotos e telefones enviados em cadastros são públicos.')+h('Localização')+P('É usada no mapa, nas distâncias, no check-in e no clima (arredondada, enviada ao Open-Meteo). Não a armazenamos.')+h('No seu aparelho')+P('O app salva neste celular uma cópia dos dados para funcionar sem internet, além das suas preferências. Sair da conta apaga essa cópia.')+h('Serviços usados')+P('Acesso pelo Google, dados no Supabase, mapas do OpenStreetMap, satélite da Esri e clima do Open-Meteo.')+h('Seus direitos')+P('Para corrigir ou excluir sua conta e seus dados, fale com a equipe do Viva Chapada.'))}
+function eventTowns(){return window.VCON?[...new Set(events.map(x=>x[2]))]:locations}
 function routeView(p){const ll=placeLL(id),plain=t=>String(t||'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&')
 const d=ll?ll.join(','):encodeURIComponent(plain(p[0])+', '+plain(p[11]||'')+', BA'),apps=[['Google Maps','https://www.google.com/maps/dir/?api=1&destination='+d],['Waze','https://waze.com/ul?'+(ll?'ll=':'q=')+d+'&navigate=yes'],['Mapas da Apple','https://maps.apple.com/?daddr='+d]]
 return H('Como chegar')+P(p[0])+apps.map(([n,u])=>'<a class="row" href="'+u+'" target="_blank" rel="noopener">'+I('localizacao')+'<span class="grow">'+n+S('Abrir rota')+'</span></a>').join('')+(ll?'':P('Este lugar não tem ponto marcado. A busca será pelo nome.'))}
@@ -572,7 +613,7 @@ case 'explore':{
 let ids=allIds.filter(i=>cat<0||places[i][1]===cat)
 return H('Explorar')+select('cat',['Todas as categorias',...categories.slice(0,5)],cat+1)+P(ids.length+' lugares · Mais próximos primeiro')+ids.slice(batch*5,batch*5+5).map(placeRow).join('')+L(batch?B('prevBatch','‹ Anterior'):'<span></span>',batch*5+5<ids.length?B('nextBatch','Próxima ›'):'')}
 case 'map':return mapScreen()
-case 'events':return L(H('Eventos'),B('agenda','Minha agenda'))+S(window.VCON?'Próximos eventos':'Próximos eventos · Datas simuladas')+tabs('filter',['Região',...locations],filter)+(order().filter(i=>!filter||events[i][2]===locations[filter-1]).map(eventRow).join('')||P('Sem eventos.'))
+case 'events':return L(H('Eventos'),B('agenda','Minha agenda'))+S(window.VCON?'Próximos eventos':'Próximos eventos · Datas simuladas')+tabs('filter',['Região',...eventTowns()],filter)+(order().filter(i=>!filter||events[i][2]===eventTowns()[filter-1]).map(eventRow).join('')||P('Sem eventos.'))
 case 'event':return '<img class="gallery" alt="" src="'+(e[7]?.[0]||pic(e[5]))+'">'+H(e[0])+P(schedule(event)+' · '+e[2]+' · '+money(e[4]))+e[3].split('|').map(t=>pair(...t.split(' · '))).join('')+(e[8]?pair('Telefone',waLink(e[8])):'')+goBtn('saveEvent',agenda.has(event)?'Remover da agenda':'Adicionar à agenda','eventos')+B('share','Compartilhar','secondary')
 case 'agenda':return H('Minha agenda')+(order().filter(i=>agenda.has(i)).map(eventRow).join('')||P('Salve seus eventos favoritos aqui.'))+goBtn('tab:events','Ver eventos')
 case 'detail':return '<div class="banner"><img class="gallery" alt="Paisagem ilustrativa" src="'+shot(id,photo)+'">'+ctl('pause',paused?'play':'pause',paused?'Retomar fotos':'Pausar fotos','over top')+ctl('photo','chevron-right','Próxima imagem','over bottom')+'</div>'+L(H(p[0]),heart(id))+'<small class="photoCount">'+city(id)+' · '+distance(id)+' · '+(photo+1)+'/3</small>'+P(p[4])+'<div class="tools">'+goBtn('gps','Como chegar','localizacao')+B('add',I('roteiro')+(trip.some(x=>x.id===id)?' Ver roteiro':' Roteiro'),'secondary')+'</div>'+L('<div class="stars">'+[1,2,3,4,5].map(n=>B('rate:'+n,I('star'),n<=ratings[id]?'on':'')).join('')+'</div>',ratings[id]?B('comment','Comentar'):S('Avaliar'))+(comments[id]?P(esc(comments[id])):'')+(window.VCON?info(p,isShop):isShop?pair('Telefone','(75) 9XXXX-010'+id)+pair('Preço médio',money(p[3]))+B('contact','WhatsApp · Simular contato','secondary')+P(id===9?'Hospedagem com café da manhã.':'Cardápio')+(id===1?pair('Café coado','R$ 6')+pair('Bolo de milho','R$ 8'):id===4?pair('Galinha caipira','R$ 32')+pair('Suco','R$ 6'):''):pair('Entrada',money(p[3]))+pair('Sinal de celular',id%2?'Fraco':'Intermitente')+pair('Internet',id===8?'Wi-Fi':'Sem acesso')+pair('Guia',id%2?'Opcional':'Obrigatório')+note('Aviso de exemplo · Confirme as condições de acesso antes de sair.'))+B('checkin',visits.has(id)?'Visita registrada':window.VCON?'Fazer check-in':'Simular check-in','secondary')
@@ -583,20 +624,24 @@ case 'profile':return '<div class="profile">'+face()+'<div class="grow"><h3>'+es
 case 'background':return H('Plano de fundo')+P('Escolha a paisagem do login e do passaporte.')+'<img class="gallery" alt="" src="'+pic(scene)+'">'+P(titles[scene])+thumbs()+goBtn('back','Concluir')
 case 'edit':return H('Meu perfil')+'<label>Nome completo<input id="name18" value="'+esc(name)+'"></label><label>Foto<input id="avatar18" type="file" accept="image/*,.heic,.heif"></label>'+goBtn('saveName','Salvar perfil')
 case 'pass':return H('Passaporte')+P(visits.size?'Primeira conquista · Visitante da Chapada':'Registre uma visita para ganhar o primeiro selo.')+[...visits].map(placeRow).join('')
-case 'alerts':return H('Notificações')+P(on?'Ativadas na simulação':'Desativadas pelo sino')+['Eventos','Ofertas','Novos locais','Favoritos','Clima','Fim de semana'].map((x,i)=>row('pref:'+i,prefs.has(i)?'toggle-right':'toggle-left',x)).join('')
+case 'alerts':if(window.VCON)return alertsView()
+return H('Notificações')+P(on?'Ativadas na simulação':'Desativadas pelo sino')+['Eventos','Ofertas','Novos locais','Favoritos','Clima','Fim de semana'].map((x,i)=>row('pref:'+i,prefs.has(i)?'toggle-right':'toggle-left',x)).join('')
 case 'favorites':return H('Favoritos')+([...favorites].map(placeRow).join('')||P('Use o coração para guardar lugares.'))+goBtn('explore','Explorar')
-case 'offline':return H('Modo offline')+P('Pacotes simulados de mapas e contatos.')+locations.map((x,j)=>row('pack:'+j,packs.has(j)?'check':'offline',x,packs.has(j)?'Remover pacote':'Simular download')).join('')
+case 'offline':if(window.VCON)return offlineView()
+return H('Modo offline')+P('Pacotes simulados de mapas e contatos.')+locations.map((x,j)=>row('pack:'+j,packs.has(j)?'check':'offline',x,packs.has(j)?'Remover pacote':'Simular download')).join('')
 case 'weather':return weatherView()
 case 'trip':return H('Meu roteiro')+pair('Previsão de gastos',money(trip.reduce((a,x)=>a+places[x.id][3],0)))+tabs('day',['Dia 1','Dia 2','Dia 3'],day-1)+(trip.filter(x=>x.day===day).map(x=>L(B('detail:'+x.id,places[x.id][0]),B('remove:'+x.id,'Remover'))).join('')||P('Escolha um local para este dia.'))+goBtn('explore','Adicionar parada')+(trip.length?B('share','Compartilhar roteiro','secondary'):'')
-case 'share':return H('Compartilhar')+P(stack.at(-1)?.page==='trip'?[...trip].sort((a,b)=>a.day-b.day).map(x=>'Dia '+x.day+' · '+places[x.id][0]).join(' / '):e[0]+' · '+schedule(event)+' · '+e[2])+goBtn('contact','Simular WhatsApp')
-case 'terms':case 'privacy':return H(page==='terms'?'Termos de Serviço':'Política de Privacidade')+P('Minuta para demonstração · Viva Chapada')+(page==='terms'?'<h3>Uso do guia</h3>'+P('Lugares, contatos, eventos e valores são exemplos. Não use o mapa ou os avisos simulados para orientar deslocamentos.')+'<h3>Participação</h3>'+P('Use fotos autorizadas, respeite outros visitantes e evite expor informações pessoais. A prévia não realiza compras nem reservas.'):P(window.VCON?'Guardamos seu nome, foto, favoritos, roteiro, agenda, avaliações, check-ins e cadastros. Seu nome aparece nas suas avaliações, e as fotos enviadas em cadastros são públicas. Sua localização é usada no mapa, nas distâncias, no check-in e no clima (arredondada, enviada ao Open-Meteo); não a armazenamos. O mapa vem do OpenStreetMap. Para excluir sua conta e seus dados, fale com a equipe.':'O acesso Google, o GPS e as notificações são simulados. As preferências, fotos e avaliações ficam na sessão de demonstração. A escolha do tema pode ficar salva neste dispositivo. Feche a prévia para descartar os demais dados.'))
+case 'share':if(window.VCON)return shareView(e)
+return H('Compartilhar')+P(stack.at(-1)?.page==='trip'?[...trip].sort((a,b)=>a.day-b.day).map(x=>'Dia '+x.day+' · '+places[x.id][0]).join(' / '):e[0]+' · '+schedule(event)+' · '+e[2])+goBtn('contact','Simular WhatsApp')
+case 'terms':case 'privacy':if(window.VCON)return legalView(page==='terms')
+return H(page==='terms'?'Termos de Serviço':'Política de Privacidade')+P('Minuta para demonstração · Viva Chapada')+(page==='terms'?'<h3>Uso do guia</h3>'+P('Lugares, contatos, eventos e valores são exemplos. Não use o mapa ou os avisos simulados para orientar deslocamentos.')+'<h3>Participação</h3>'+P('Use fotos autorizadas, respeite outros visitantes e evite expor informações pessoais. A prévia não realiza compras nem reservas.'):P(window.VCON?'Guardamos seu nome, foto, favoritos, roteiro, agenda, avaliações, check-ins e cadastros. Seu nome aparece nas suas avaliações, e as fotos enviadas em cadastros são públicas. Sua localização é usada no mapa, nas distâncias, no check-in e no clima (arredondada, enviada ao Open-Meteo); não a armazenamos. O mapa vem do OpenStreetMap. Para excluir sua conta e seus dados, fale com a equipe.':'O acesso Google, o GPS e as notificações são simulados. As preferências, fotos e avaliações ficam na sessão de demonstração. A escolha do tema pode ficar salva neste dispositivo. Feche a prévia para descartar os demais dados.'))
 }}
 const tabsKey=['home','explore','map','events','profile']
 let rendered=''
-function draw(){if(page!=='login')locate();if(rendered!==page){root.querySelector('.toast18')?.remove();if(root.getBoundingClientRect().top<-40)root.scrollIntoView({block:'start'});rendered=page}root.classList.toggle('dim',dim);
+function draw(){if(page!=='login')locate();if(window.VCON&&page!=='login')tour.dataset.news=page!=='alerts'&&unread()?'1':'';if(rendered!==page){root.querySelector('.toast18')?.remove();if(root.getBoundingClientRect().top<-40)root.scrollIntoView({block:'start'});rendered=page}root.classList.toggle('dim',dim);
 tour.hidden=page==='business';biz.hidden=!tour.hidden
 if(tour.hidden){root._vcUser={name,avatar,initials:name.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()};biz.querySelector('#vc17').dispatchEvent(new Event('identity'));return}
-let header='<div class="bar">'+logo(false)+''+B('location',(me?'Perto de mim':window.VCON?town||'Escolher cidade':locations[pos])+I('chevron-down'),'location')+ctl('bell',on?'notificacoes':'bell-off','Ativar ou desativar notificações')+B('profile',face(),'round')+'</div>'
+let header='<div class="bar">'+logo(false)+''+B('location',(me?'Perto de mim':window.VCON?town||'Escolher cidade':locations[pos])+I('chevron-down'),'location')+ctl('bell',window.VCON||on?'notificacoes':'bell-off',window.VCON?'Notificações':'Ativar ou desativar notificações')+B('profile',face(),'round')+'</div>'
 let menu='<nav>'+tabsKey.map((n,i)=>B('tab:'+n,I(['inicio','explorar','mapa','eventos','perfil'][i])+['Início','Explorar','Mapa','Eventos','Perfil'][i],(page===n||(!tabsKey.includes(page)&&stack[0]?.page===n))?'active':'')).join('')+'</nav>'+S('Demonstração · Dados e posições fictícios')
 tour.innerHTML=page==='login'?login():stack[0]?.page==='login'?'<div class="legal">'+back+content()+'</div>':header+'<main>'+(stack.length?back:'')+(msg?note(msg):'')+content()+'</main>'+menu.replace('<small>','<small class="foot">')
 msg=''
@@ -632,7 +677,7 @@ case 'signin':if(!accepted){let err=tour.querySelector('.err');err.hidden=false;
 case 'logout':stack=[];page='login';accepted=false;cat=-1;batch=filter=0;resetMap();break
 case 'tab':dist=9999;stack=[];page=v;cat=-1;batch=filter=0;resetMap();break
 case 'profile':page='profile';stack=[];cat=-1;batch=0;break
-case 'bell':on=!on;b.innerHTML=I(on?'notificacoes':'bell-off');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Desativar notificações':'Ativar notificações');if(window.lucide)lucide.createIcons();if(page==='alerts')draw();toast(on?'Notificações ativadas':'Notificações desativadas');return
+case 'bell':if(window.VCON){go('alerts');break}on=!on;b.innerHTML=I(on?'notificacoes':'bell-off');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Desativar notificações':'Ativar notificações');if(window.lucide)lucide.createIcons();if(page==='alerts')draw();toast(on?'Notificações ativadas':'Notificações desativadas');return
 case 'pause':paused=!paused;tick=0;break
 case 'next':slide=(slide+1)%places.length;break
 case 'turn':group=1-group;break
@@ -656,8 +701,9 @@ case 'checkin':visits.add(id);break
 case 'forecast':forecast=j;break
 case 'route':msg='Destino simulado em '+['Google Maps','Waze','Mapas da Apple'][j];break
 case 'contact':msg='Simulação concluída. Nenhuma mensagem enviada.';break
-case 'pack':toggle(packs,j);break
-case 'pref':toggle(prefs,j);break
+case 'pack':if(window.VCON){packToggle(j);return}toggle(packs,j);break
+case 'nativeShare':navigator.share({text:window.vcShareText}).catch(()=>{});return
+case 'pref':toggle(prefs,j);if(window.VCON)store.set('viva.prefs2',[...prefs]);break
 case 'day':day=j+1;break
 case 'add':if(!trip.some(x=>x.id===id))trip.push({id,day});day=trip.find(x=>x.id===id).day;go('trip');break
 case 'remove':{let k=trip.findIndex(x=>x.id===j);if(k>=0)trip.splice(k,1);break}
@@ -742,6 +788,14 @@ const today=()=>new Date(new Date().toLocaleDateString('en-CA',{timeZone:'Americ
 const daysUntil=d=>Math.round((new Date(d+'T00:00:00Z')-today())/864e5)
 const program=(text,start)=>String(text||'').split('\n').filter(Boolean).map(l=>esc(l.includes(' · ')?l:(start||'--')+' · '+l).replace(/\|/g,'/')).join('|')||esc((start||'--')+' · Início')
 
+const SNAP='viva.snap'
+function restore(){let d;try{d=JSON.parse(localStorage.getItem(SNAP))}catch(e){}if(!d)return false
+  T.places.splice(0,T.places.length,...d.places);T.events.splice(0,T.events.length,...d.events);T.eventKm.splice(0,T.eventKm.length,...d.km)
+  for(const [set,v] of [[T.favorites,d.fav],[T.agenda,d.agenda],[T.visits,d.visits]]){set.clear();v.forEach(x=>set.add(x))}
+  T.trip.splice(0,T.trip.length,...d.trip);Object.assign(T.ratings,d.ratings);Object.assign(T.comments,d.comments);window.VCFEED=d.feed
+  T.set({name:d.name,avatar:d.avatar});T.set({page:'home'});T.draw();window.vcBooted();toast('Sem internet: mostrando os dados salvos.')
+  addEventListener('online',()=>location.reload(),{once:true});return true}
+
 async function load(){
   const uid=user.id
   const [prof,places,events,favs,agenda,trip,ratings,checkins,link]=await Promise.all([
@@ -776,6 +830,9 @@ async function load(){
   ratings.filter(r=>r.user_id===uid&&pi.has(r.place_id)).forEach(r=>{T.ratings[pi.get(r.place_id)]=r.stars;if(r.comment)T.comments[pi.get(r.place_id)]=r.comment})
   T.set({name:prof.name,avatar:prof.avatar_url||''})
 
+  window.VCFEED={places:pub.map(p=>({id:p.id,at:p.created_at})),replies:ratings.filter(r=>r.user_id===uid&&r.reply).map(r=>({id:r.place_id,reply:r.reply}))}
+  try{localStorage.setItem(SNAP,JSON.stringify({places:T.places,events:T.events,km:T.eventKm,fav:[...T.favorites],agenda:[...T.agenda],visits:[...T.visits],trip:T.trip,ratings:{...T.ratings},comments:{...T.comments},name:prof.name,avatar:prof.avatar_url||'',feed:window.VCFEED}))}catch(e){}
+
   // área do empreendedor
   const record=(x,table,kind)=>({table,dbid:x.id,kind,state:x.status,paths:x.photos,pics:urls(x.photos),
     data:{...x.data,name:x.name,city:x.data?.city||x.town},
@@ -788,6 +845,7 @@ async function load(){
 }
 
 async function upload(file){ // já chega preparada pelo formulário (JPEG, salvo reserva)
+  if(file instanceof File)file=await window.vcPhoto(file) // foto de perfil: reduz antes de enviar
   const ext={'image/png':'png','image/webp':'webp'}[file.type]||'jpg'
   const path=user.id+'/'+crypto.randomUUID()+'.'+ext
   await q(db.storage.from('photos').upload(path,file,{contentType:file.type||'image/jpeg'}))
@@ -804,7 +862,7 @@ window.VCHOOK={
       if(db)db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}).then(({error})=>error&&toast(error.message))
       return true
     }
-    if(k==='logout'){db.auth.signOut().finally(()=>location.reload());return true}
+    if(k==='logout'){localStorage.removeItem(SNAP);db.auth.signOut().finally(()=>location.reload());return true}
     if(k==='admin'){openAdmin();return true}
     if(k==='business')save(async()=>{await load();Z.draw()})
     if(k==='contact'&&ctx.page==='detail'){
@@ -919,14 +977,14 @@ async function openAdmin(){
 // ---------- início ----------
 const script=document.createElement('script')
 script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js'
-script.onerror=()=>{window.vcBooted();toast('Sem conexão com o servidor.')}
+script.onerror=()=>{if(restore())return;window.vcBooted();toast('Sem conexão com o servidor.')}
 script.onload=async()=>{
   db=window.supabase.createClient(window.VC_CONFIG.url,window.VC_CONFIG.key)
   const {data:{session}}=await db.auth.getSession()
-  if(!session){window.vcBooted();return}
+  if(!session){if(!navigator.onLine&&restore())return;window.vcBooted();return}
   user=session.user
   try{await load();T.set({page:'home'});T.draw();Z.draw()}
-  catch(e){console.error(e);toast('Erro ao carregar os dados: '+e.message)}
+  catch(e){console.error(e);if(restore())return;toast('Erro ao carregar os dados: '+e.message)}
   window.vcBooted()
 }
 document.head.append(script)
@@ -1108,4 +1166,7 @@ new MutationObserver(enhance).observe(document.body,{childList:true,subtree:true
 .vclight button{position:absolute;width:48px;height:48px;border:0;border-radius:50%;background:#0009;color:#fff;font:700 24px/1 Arial,sans-serif;cursor:pointer}
 .vclight [data-x]{top:calc(10px + env(safe-area-inset-top));right:10px}.vclight [data-p]{left:8px;top:50%}.vclight [data-n]{right:8px;top:50%}
 .vclight span{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));color:#fff;font:600 14px Arial,sans-serif;background:#0009;padding:4px 12px;border-radius:20px}
+</style><style>
+#tour18[data-news="1"] [data-k="bell"]{position:relative}#tour18[data-news="1"] [data-k="bell"]::after{content:'';position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:#e8590c}
+#chap18 #tour18 a.sharelink{display:flex;justify-content:center;align-items:center;min-height:48px;border-radius:13px;background:#09634d;color:#fff;font-weight:700;text-decoration:none;margin:10px 0}
 </style></body></html>
