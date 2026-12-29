@@ -88,18 +88,41 @@ const owner=()=>root.closest('#chap18')._vcUser||{name:'Rodrigo Machado da Fonse
 const user=()=>'<div class="user"><span class="avatar">'+(owner().avatar?'<img alt="" src="'+owner().avatar+'">':E(owner().initials))+'</span><div><b>'+E(owner().name)+'</b>'+(status==='ok'?'<small class="verified">'+I('badge-check')+'Conta verificada pelo Viva Chapada</small>':S(I('user-round')+(window.VCON?'Conta Google':'Conta Google · Demonstração')))+'</div></div>'
 const choices=()=>'<div class="options">'+names.map((x,j)=>row('start:'+j,icons[j],x,info[j])).join('')+'</div>'
 const fields={name:'Nome',type:'Categoria',city:'Município',addr:'Endereço ou acesso',lat:'Latitude',lng:'Longitude',phone:'Telefone',owner:'Organizador',date:'Data',start:'Início',end:'Fim',hours:'Horários',price:'Entrada',cost:'Média por pessoa',menu:'Cardápio e serviços',url:'Site ou rede social',program:'Programação',tickets:'Ingressos',guide:'Guia',signal:'Sinal de celular',web:'Internet',notes:'Avisos',desc:'Descrição'}
+// Marcar o ponto do local num mapa de satélite (substitui os campos de latitude/longitude).
+function coordField(){const ok=data.lat&&data.lng
+return '<div class="coord"><span class="coordt">Localização no mapa <small>Opcional</small></span><button type="button" class="pick" data-pick>'+(ok?'✓ Ponto marcado · Alterar':'Marcar no mapa')+'</button><button type="button" class="unpick" data-unpick'+(ok?'':' hidden')+'>Remover ponto</button><span class="msg" role="status"></span><input type="hidden" name="lat" value="'+E(data.lat)+'"><input type="hidden" name="lng" value="'+E(data.lng)+'"></div>'}
+function setPoint(box,ll){box.querySelector('[name=lat]').value=ll?ll[0].toFixed(6):'';box.querySelector('[name=lng]').value=ll?ll[1].toFixed(6):''
+box.querySelector('[data-pick]').textContent=ll?'✓ Ponto marcado · Alterar':'Marcar no mapa';box.querySelector('[data-unpick]').hidden=!ll}
+function pickPoint(box){const M=window.L,warn=t=>{const el=box.querySelector('.msg');el.textContent=t};warn('')
+if(!M)return warn('O mapa não carregou. Verifique a internet.')
+const app=document.getElementById('chap18'),old=box.querySelector('[name=lat]').value,city=(box.closest('form').querySelector('[name=city]')?.value||'').split(',')[0].trim()
+const towns={Bonito:[-11.9705,-41.2657],Agropeva:[-12.0366,-41.2506],Utinga:[-12.0779,-41.093]},has=!!old
+const start=has?[+old,+box.querySelector('[name=lng]').value]:towns[city]||towns.Bonito
+const back=document.createElement('div');back.className='vcpick'+(app.classList.contains('dim')?' dim':'');back.setAttribute('role','dialog');back.setAttribute('aria-modal','true');back.setAttribute('aria-label','Marcar no mapa')
+back.innerHTML='<header><b>Marcar no mapa</b><button type="button" data-x aria-label="Fechar">✕</button></header><p role="status">Arraste o mapa até o pino ficar em cima do local.</p><div class="area"><div class="pm"></div><span class="pin" aria-hidden="true"></span></div><div class="bar"><button type="button" data-layer>Ver ruas</button><button type="button" data-gps>Onde estou</button><button type="button" class="ok" data-ok>Usar este ponto</button></div>'
+document.body.append(back)
+const map=M.map(back.querySelector('.pm'),{zoomControl:false,maxZoom:19}).setView(start,has?18:15)
+const sat=M.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:17,attribution:'Powered by Esri · Esri, Vantor, Earthstar Geographics, GIS User Community'}).addTo(map)
+const streets=M.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'})
+const esc=e=>e.key==='Escape'&&close(),close=()=>{removeEventListener('keydown',esc);map.remove();back.remove();box.querySelector('[data-pick]').focus()}
+addEventListener('keydown',esc);back.querySelector('[data-x]').focus()
+back.onclick=e=>{const b=e.target.closest('button');if(!b)return
+if('x' in b.dataset)close()
+if('ok' in b.dataset){const c=map.getCenter().wrap();setPoint(box,[c.lat,c.lng]);close()}
+if('layer' in b.dataset){const on=map.hasLayer(sat);map.removeLayer(on?sat:streets);(on?streets:sat).addTo(map);b.textContent=on?'Ver satélite':'Ver ruas'}
+if('gps' in b.dataset){const say=t=>back.querySelector('p').textContent=t;if(!navigator.geolocation)return say('Localização indisponível.');navigator.geolocation.getCurrentPosition(g=>back.isConnected&&map.setView([g.coords.latitude,g.coords.longitude],18),()=>say('Permita o acesso à localização.'),{enableHighAccuracy:true,timeout:15000})}}}
 const field=(n,l=fields[n],t='text',req=true)=>'<label>'+l+'<input name="'+n+'" type="'+t+'" value="'+E(data[n])+'" '+(req?'required':'placeholder="Opcional"')+' '+(t==='number'?'min="0" step="0.01"':'')+'></label>',area=(n,l,req=false)=>'<label>'+l+'<textarea rows="3" name="'+n+'" '+(req?'required':'')+'>'+E(data[n])+'</textarea></label>',select=(n,l,a)=>'<label>'+l+'<select name="'+n+'">'+a.map(t=>'<option '+(data[n]===t?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'
 const gallery=a=>a.map((src,j)=>'<img src="'+src+'" alt="Foto '+(j+1)+'">').join('')
 const details=d=>Object.keys(fields).filter(k=>d[k]).map(k=>pair(fields[k],k==='date'?d[k].split('-').reverse().join('/'):['price','cost'].includes(k)?(+d[k]?Number(d[k]).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'Grátis'):d[k])).join('')
 function wizard(){
 let html=H((editing<0?'Cadastrar ':'Editar ')+names[kind].toLowerCase())+'<div class="progress">'+['Dados','Detalhes','Revisão'].map((n,j)=>'<span class="'+(j<=part?'done':'')+'">'+n+'</span>').join('')+'</div>',f=''
 if(part===0){
-f=field('name',['Nome do empreendimento','Nome do evento','Nome do atrativo'][kind])+select('type','Categoria',[['Alimentação','Hospedagem','Compras','Transporte','Turismo','Saúde','Serviços'],['Cultural','Religioso','Gastronômico','Esportivo','Agropecuário','Feira','Outro'],['Trilha','Cachoeira','Rio','Mirante','Turismo rural','Outro']][kind])+field('city')+field('addr',kind===2?'Ponto de acesso':'Local e endereço')+field('lat','Latitude','text',false)+field('lng','Longitude','text',false)+field('phone','Telefone ou WhatsApp','tel',false)
+f=field('name',['Nome do empreendimento','Nome do evento','Nome do atrativo'][kind])+select('type','Categoria',[['Alimentação','Hospedagem','Compras','Transporte','Turismo','Saúde','Serviços'],['Cultural','Religioso','Gastronômico','Esportivo','Agropecuário','Feira','Outro'],['Trilha','Cachoeira','Rio','Mirante','Turismo rural','Outro']][kind])+field('city')+field('addr',kind===2?'Ponto de acesso':'Local e endereço')+coordField()+field('phone','Telefone ou WhatsApp','tel',false)
 }else if(part===1){
 if(kind===0)f=field('hours','Dias e horários de atendimento')+field('cost','Preço médio por pessoa (R$)','number')+area('menu','Cardápio ou serviços · Um por linha')+field('url','Instagram ou site','text',false)
 if(kind===1)f=field('owner')+field('date','Data do evento','date')+field('start','Início','time')+field('end','Fim','time',false)+field('price','Ingresso em R$ · 0 para gratuito','number')+field('tickets','Onde comprar','text',false)+area('program','Programação',true)
-if(kind===2)f=field('hours','Dias e horários de visita')+field('price','Entrada em R$ · 0 para gratuita','number')+select('guide','Guia',['A confirmar','Obrigatório','Opcional','Recomendado'])+select('signal','Sinal de celular',['A confirmar','Bom','Fraco','Sem sinal'])+select('web','Internet',['A confirmar','Wi-Fi','Dados móveis','Sem acesso'])+area('notes','Avisos e condições de acesso')
-f+=area('desc','Descrição complementar')+'<label class="upload">'+I('images')+' Adicionar fotos<input type="file" id="photos70" multiple accept="image/*"></label><div class="strip">'+gallery(pics)+'</div>'+B('clear','Limpar fotos')
+if(kind===2)f=field('hours','Dias e horários de visita')+field('price','Entrada em R$ · 0 para gratuita','number')+select('guide','Guia',['A confirmar','Obrigatório','Opcional','Recomendado','Não necessário'])+select('signal','Sinal de celular',['A confirmar','Bom','Fraco','Sem sinal'])+select('web','Internet',['A confirmar','Wi-Fi','Dados móveis','Sem acesso'])+area('notes','Avisos e condições de acesso')
+f+=area('desc','Descrição complementar')+'<label class="upload">'+I('images')+' Adicionar fotos · mínimo 2<input type="file" id="photos70" multiple accept="image/*"></label><div class="strip">'+gallery(pics)+'</div>'+B('clear','Limpar fotos')
 }else f=S('Confira as informações antes de salvar.')+details(data)+'<div class="strip">'+gallery(pics)+'</div>'
 return html+form(f,part===2?(editing<0?'Concluir cadastro':'Salvar alterações'):'Continuar')
 }
@@ -134,6 +157,7 @@ function go(p){stack.push(page);page=p}
 function reset(p){page=p;stack=[]}
 function begin(k,j=-1){kind=k;editing=j;data=j>=0?{...list[j].data}:{city:application.city};pics=j>=0?[...list[j].pics]:[];part=0;go('wizard')}
 root.addEventListener('click',e=>{
+if(e.target.closest('[data-pick]'))return pickPoint(e.target.closest('.coord'));if(e.target.closest('[data-unpick]'))return setPoint(e.target.closest('.coord'),null)
 let b=e.target.closest('[data-a]');if(!b)return
 let [a,v]=b.dataset.a.split(':'),j=Number(v)
 if(status!=='ok'&&!['request','admin','approve','fix','back'].includes(a))return
@@ -172,6 +196,7 @@ if(page!=='wizard')return
 Object.assign(data,values)
 if(part===0&&data.phone&&!/^(?:55)?[1-9]\d{9,10}$/.test(data.phone.replace(/[ ()+.\-]/g,''))){err.textContent='Informe o telefone com DDD ou deixe o campo vazio.';return}
 if(part===1&&kind===1&&data.end&&data.end<=data.start){err.textContent='O fim deve ser depois do início no mesmo dia. Para um evento que termina no dia seguinte, deixe o fim em branco.';return}
+if(part===1&&pics.length<2){err.textContent='Adicione pelo menos 2 fotos.';err.scrollIntoView({block:'center'});return}
 if(part===0&&(data.lat||data.lng)){
 let x=Number(data.lat.replace(',','.')),y=Number(data.lng.replace(',','.'))
 if(![data.lat,data.lng].every(v=>/^[+-]?\d+(?:[.,]\d+)?$/.test(v))||!data.lat.trim()||!data.lng.trim()||!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>90||Math.abs(y)>180){err.textContent='Informe as duas coordenadas válidas ou deixe ambas em branco.';return}}
@@ -705,12 +730,21 @@ async function load(){
     link?{role:link.role,city:link.city,activity:link.activity}:{city:'Bonito, BA'})
 }
 
+// Aceita foto de qualquer tamanho: reduz para no máximo 1600 px e grava em JPEG antes de enviar.
+async function compress(file){
+  const img=new Image(),src=URL.createObjectURL(file)
+  try{img.src=src;await img.decode()}catch(e){throw new Error('Não foi possível ler esta foto. Use JPG, PNG ou WebP.')}
+  finally{URL.revokeObjectURL(src)}
+  const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas')
+  c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k))
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height)
+  const out=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82))
+  if(!out)throw new Error('Não foi possível preparar esta foto.')
+  return out
+}
 async function upload(file){
-  const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type]
-  if(!ext)throw new Error('Use fotos JPG, PNG ou WebP.')
-  if(file.size>5*1024*1024)throw new Error('Cada foto pode ter no máximo 5 MB.')
-  const path=user.id+'/'+crypto.randomUUID()+'.'+ext
-  await q(db.storage.from('photos').upload(path,file))
+  const path=user.id+'/'+crypto.randomUUID()+'.jpg'
+  await q(db.storage.from('photos').upload(path,await compress(file),{contentType:'image/jpeg'}))
   return path
 }
 
@@ -990,4 +1024,16 @@ document.addEventListener('invalid',e=>{e.preventDefault();const f=e.target
 new MutationObserver(enhance).observe(document.body,{childList:true,subtree:true});enhance()
 })()
 </script>
-</body></html>
+<style>
+#vc17 .coord{display:grid;gap:6px}#vc17 .coord [hidden]{display:none}#vc17 .coord small{opacity:.7}
+#vc17 .coord button{min-height:44px;border:1px solid var(--l,#d5ded3);border-radius:12px;background:none;color:inherit;font:700 13px Arial,sans-serif}#vc17 .coord .pick{border-color:currentColor}#vc17 .coord .unpick{border:0;min-height:36px;text-decoration:underline}
+.vcpick{position:fixed;inset:0;z-index:240;display:flex;flex-direction:column;background:#fffdf8;color:#123e35;font:14px/1.4 Arial,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.vcpick.dim{background:#14291f;color:#edf7f0}
+.vcpick header{display:flex;align-items:center;justify-content:space-between;padding:4px 12px;font-size:16px}.vcpick p{margin:0;padding:0 12px 8px}
+.vcpick button{min-height:44px;min-width:44px;padding:0 12px;border:1px solid #9ab0a5;border-radius:12px;background:none;color:inherit;font:700 13px Arial,sans-serif}.vcpick header button{border:0}
+.vcpick .area{position:relative;flex:1;min-height:0;isolation:isolate}.vcpick .pm{position:absolute;inset:0}
+.vcpick .pin{position:absolute;left:50%;top:50%;z-index:1000;width:28px;height:28px;border:4px solid #fff;border-radius:50% 50% 50% 0;background:#d9480f;box-shadow:0 2px 8px #0008;transform:translate(-50%,-120%) rotate(-45deg);pointer-events:none}
+.vcpick .area::after{content:'';position:absolute;left:50%;top:50%;z-index:1000;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #000a;pointer-events:none}
+.vcpick .bar{display:flex;gap:8px;padding:10px 12px}.vcpick .bar .ok{flex:1;background:#09634d;border-color:#09634d;color:#fff}
+.vcpick .leaflet-control-attribution{font-size:9px}
+</style></body></html>
