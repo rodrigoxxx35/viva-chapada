@@ -598,11 +598,25 @@ draw()
 </script>
 <style>
 #chap18.online .demo,#chap18.online [data-a="demo"],#chap18.online #vc17 footer,#chap18.online .foot,#chap18.online .loginFoot>small{display:none!important}
-#vcAdmin{position:fixed;inset:0;z-index:100;overflow:auto;background:#eef0ea;color:#192824;font:14px/1.45 Arial,sans-serif;padding:12px}
-#vcAdmin section{max-width:420px;margin:auto}#vcAdmin article{background:#fffdf8;border-radius:14px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
-#vcAdmin h3,#vcAdmin p{margin:0 0 8px}#vcAdmin img{width:72px;height:72px;object-fit:cover;border-radius:10px;margin:0 6px 8px 0}
-#vcAdmin div{display:flex;gap:8px}#vcAdmin button{min-height:44px;flex:1;border:0;border-radius:11px;background:#e6f3eb;color:#004939;font-weight:700;padding:0 14px}
-#vcAdmin [data-ok]{background:#004939;color:#fff}
+#vcAdmin{--bg:#fffdf8;--fg:#123e35;--g:#09634d;--l:#e1e8df;--m:#546c65;--p:#edf4ec;--on:#fff;position:fixed;inset:0;z-index:100;overflow:auto;background:var(--bg);color:var(--fg);font:13px/1.45 Arial,sans-serif}
+#vcAdmin.dim{color-scheme:dark;--bg:#0e231e;--fg:#edf7f0;--g:#93e5bd;--l:#314d45;--p:#203e35;--m:#bdd1c9;--on:#0e231e}
+#vcAdmin section{max-width:600px;margin:auto}#vcAdmin :is(h3,p,dl,dd){margin:0}
+#vcAdmin header{display:flex;align-items:center;gap:10px;padding:10px 13px}#vcAdmin header img{width:36px;height:36px;border-radius:10px}
+#vcAdmin header div{flex:1;display:grid}#vcAdmin header strong{font:700 17px Georgia,serif}#vcAdmin header span{font-size:12px;color:var(--m);font-weight:600}
+#vcAdmin button{min-height:44px;border:0;background:none;color:inherit;font:700 13px Arial,sans-serif;cursor:pointer}#vcAdmin button:disabled{opacity:.5}
+#vcAdmin [data-close]{width:44px;border-radius:50%;background:var(--p);display:grid;place-items:center}
+#vcAdmin svg{width:21px;height:21px}
+#vcAdmin nav{position:sticky;top:0;z-index:2;background:var(--bg);display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 9px;border-bottom:1px solid var(--l)}
+#vcAdmin nav button{display:grid;justify-items:center;gap:3px;padding:8px 2px;border-radius:13px;color:var(--m);font-weight:600}
+#vcAdmin nav button[aria-pressed=true]{background:var(--p);color:var(--g);font-weight:750}#vcAdmin nav b{font-size:12px}
+#vcAdmin main{padding:2px 13px 24px}
+#vcAdmin article{border:1px solid var(--l);border-radius:17px;padding:14px;margin-top:12px;overflow-wrap:anywhere}
+#vcAdmin h3{font:650 15px/1.3 Arial,sans-serif}#vcAdmin small{color:var(--m);font-size:12px}
+#vcAdmin dl{margin-top:8px}#vcAdmin dl div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--l)}
+#vcAdmin dt{color:var(--m);flex:none}#vcAdmin dd{text-align:right;white-space:pre-line}
+#vcAdmin .pics{display:flex;gap:6px;overflow-x:auto;margin-top:10px}#vcAdmin .pics img{width:84px;height:84px;object-fit:cover;border-radius:10px;flex:none}
+#vcAdmin .acts{display:flex;gap:8px;margin-top:12px}#vcAdmin .acts button{flex:1;border-radius:13px;background:var(--p);color:var(--g)}#vcAdmin .acts [data-ok]{background:var(--g);color:var(--on)}
+#vcAdmin .empty{display:grid;justify-items:center;gap:6px;text-align:center;padding:56px 20px;color:var(--m)}#vcAdmin .empty svg{width:40px;height:40px;color:var(--g)}#vcAdmin .empty p{color:var(--fg);font:650 15px Arial,sans-serif}
 </style>
 <script>
 // Liga a interface ao Supabase. Sem VC_CONFIG preenchido, nada aqui roda (modo demonstração).
@@ -762,23 +776,37 @@ async function saveListing({kind,data,pics,files,record}){
 // ---------- painel da equipe ----------
 async function openAdmin(){
   const box=document.createElement('div');box.id='vcAdmin';box.setAttribute('role','dialog');box.setAttribute('aria-label','Administração')
+  if(document.getElementById('chap18').classList.contains('dim'))box.className='dim'
   document.body.append(box)
-  const item=(table,id,title,lines,photos,no)=>'<article><h3>'+esc(title)+'</h3><p>'+lines.filter(Boolean).map(esc).join('<br>')+'</p>'+urls(photos).map(u=>'<img alt="Foto enviada" src="'+esc(u)+'">').join('')+
-    '<div><button data-ok="'+table+':'+esc(id)+'">Aprovar</button><button data-no="'+table+':'+esc(id)+'">'+no+'</button></div></article>'
+  const ic=n=>'<i data-lucide="'+n+'" aria-hidden="true"></i>'
+  const label={phone:'Telefone',menu:'Cardápio e serviços',signal:'Sinal de celular',web:'Internet',guide:'Guia',notes:'Observações',addr:'Endereço',desc:'Descrição',hours:'Horários',type:'Categoria',city:'Município',name:'Nome',price:'Preço',cost:'Entrada',owner:'Organizador',date:'Data',start:'Início',end:'Fim'}
+  const fields=x=>Object.entries(x.data||{}).filter(([k,v])=>v&&!['name','city','lat','lng'].includes(k)).map(([k,v])=>[label[k]||k,v])
+  const item=(table,id,title,sub,rows,photos,no)=>'<article><h3>'+esc(title)+'</h3><small>'+esc(sub)+'</small>'+
+    (rows.length?'<dl>'+rows.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>':'')+
+    (urls(photos).length?'<div class="pics">'+urls(photos).map(u=>'<img alt="Foto enviada" src="'+esc(u)+'">').join('')+'</div>':'')+
+    '<div class="acts"><button type="button" data-no="'+table+':'+esc(id)+'">'+no+'</button><button type="button" data-ok="'+table+':'+esc(id)+'">Aprovar</button></div></article>'
+  const tabs=[['Vínculos','badge-check','Nenhum pedido de vínculo'],['Lugares','map-pin','Nenhum lugar para revisar'],['Eventos','calendar-days','Nenhum evento para revisar']]
+  let tab=0,lists=[[],[],[]]
+  function paint(){
+    box.innerHTML='<section><header><img src="/icon-192.png" alt=""><div><strong>Viva Chapada</strong><span>Administração</span></div><button type="button" data-close aria-label="Fechar">'+ic('x')+'</button></header>'+
+      '<nav>'+tabs.map((t,j)=>'<button type="button" data-tab="'+j+'" aria-pressed="'+(j===tab)+'">'+ic(t[1])+'<span>'+t[0]+'</span><b>'+lists[j].length+'</b></button>').join('')+'</nav>'+
+      '<main>'+(lists[tab].length?lists[tab].join(''):'<div class="empty">'+ic('circle-check')+'<p>'+tabs[tab][2]+'</p><small>Os novos envios aparecem aqui.</small></div>')+'</main></section>'
+    window.lucide?.createIcons()
+  }
   async function render(){
     const [links,places,events]=await Promise.all([
       q(db.from('link_requests').select('*,profiles(name)').eq('status','pending')),
       q(db.from('places').select('*').eq('status','pending')),
       q(db.from('events').select('*').eq('status','pending'))])
-    const fields=x=>Object.entries(x.data||{}).filter(([,v])=>v).map(([k,v])=>k+': '+v)
-    box.innerHTML='<section><button data-close>‹ Fechar</button><h2>Vinculações ('+links.length+')</h2>'+
-      links.map(l=>item('link_requests',l.user_id,l.profiles?.name,[l.role,l.city,l.activity],[],'Pedir correção')).join('')+
-      '<h2>Lugares ('+places.length+')</h2>'+places.map(p=>item('places',p.id,p.name,[p.town,...fields(p)],p.photos,'Rejeitar')).join('')+
-      '<h2>Eventos ('+events.length+')</h2>'+events.map(e=>item('events',e.id,e.name,[e.town,e.event_date,...fields(e)],e.photos,'Rejeitar')).join('')+'</section>'
+    lists=[links.map(l=>item('link_requests',l.user_id,l.profiles?.name,l.role+' · '+l.city,l.activity?[['Atividade',l.activity]]:[],[],'Pedir correção')),
+      places.map(p=>item('places',p.id,p.name,p.town,fields(p),p.photos,'Rejeitar')),
+      events.map(e=>item('events',e.id,e.name,e.town+' · '+String(e.event_date).split('-').reverse().join('/'),fields(e),e.photos,'Rejeitar'))]
+    paint()
   }
   box.onclick=async e=>{
     const b=e.target.closest('button');if(!b)return
     if('close' in b.dataset){box.remove();await load().catch(()=>{});T.draw();return}
+    if('tab' in b.dataset){tab=+b.dataset.tab;paint();return}
     const [table,id]=(b.dataset.ok||b.dataset.no).split(':'),link=table==='link_requests'
     b.disabled=true
     try{await q(db.from(table).update({status:b.dataset.ok?'approved':link?'fix':'rejected'}).eq(link?'user_id':'id',id));await render()}
