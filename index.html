@@ -153,7 +153,7 @@ f=field('name',['Nome do empreendimento','Nome do evento','Nome do atrativo'][ki
 if(kind===0)f=field('hours','Dias e horários de atendimento')+field('cost','Preço médio por pessoa (R$)','number')+area('menu','Cardápio ou serviços · Um por linha')+field('url','Instagram ou site','text',false)
 if(kind===1)f=field('owner')+field('date','Data do evento','date')+field('start','Início','time')+field('end','Fim','time',false)+field('price','Ingresso em R$ · 0 para gratuito','number')+field('tickets','Onde comprar','text',false)+area('program','Programação',true)
 if(kind===2)f=field('hours','Dias e horários de visita')+field('price','Entrada em R$ · 0 para gratuita','number')+select('guide','Guia',['A confirmar','Obrigatório','Opcional','Recomendado','Não necessário'])+select('signal','Sinal de celular',['A confirmar','Bom','Fraco','Sem sinal'])+select('web','Internet',['A confirmar','Wi-Fi','Dados móveis','Sem acesso'])+area('notes','Avisos e condições de acesso')
-f+=area('desc','Descrição complementar')+'<label class="upload">'+I('images')+' Adicionar fotos · mínimo 2<input type="file" id="photos70" multiple accept="image/*,.heic,.heif"></label><div class="strip">'+gallery(pics)+'</div>'+B('clear','Limpar fotos')
+f+=area('desc','Descrição complementar')+'<label class="upload">'+I('images')+' Adicionar fotos · mínimo 2<input type="file" id="photos70" multiple accept="image/*,.heic,.heif"></label><small>A foto com borda é a capa. Toque em outra para trocar.</small><div class="strip pick">'+gallery(pics)+'</div>'+B('clear','Limpar fotos')
 }else f=S('Confira as informações antes de salvar.')+details(data)+'<div class="strip">'+gallery(pics)+'</div>'
 return html+form(f,part===2?(editing<0?'Concluir cadastro':'Salvar alterações'):'Continuar')
 }
@@ -188,6 +188,7 @@ function go(p){stack.push(page);page=p}
 function reset(p){page=p;stack=[]}
 function begin(k,j=-1){kind=k;editing=j;data=j>=0?{...list[j].data}:{city:application.city};pics=j>=0?[...list[j].pics]:[];part=0;go('wizard')}
 root.addEventListener('click',e=>{
+const im=e.target.closest('form .strip img');if(im&&main.querySelector('#photos70')){const j=[...im.parentNode.children].indexOf(im);if(j>0){pics.unshift(...pics.splice(j,1));im.parentNode.innerHTML=gallery(pics)}return}
 if(e.target.closest('[data-pick]'))return pickPoint(e.target.closest('.coord'));if(e.target.closest('[data-unpick]'))return setPoint(e.target.closest('.coord'),null)
 let b=e.target.closest('[data-a]');if(!b)return
 let [a,v]=b.dataset.a.split(':'),j=Number(v)
@@ -539,6 +540,24 @@ const cell=(t,icon,a,b)=>'<span>'+S(t)+I(icon)+S(a)+(b?S(b):'')+'</span>'
 const list=forecast?y.time.map((t,j)=>cell(j?new Date(t+'T12:00').toLocaleDateString('pt-BR',{weekday:'short'}).replace('.',''):'Hoje',wxKind(y.weather_code[j])[0],deg(y.temperature_2m_max[j])+' / '+deg(y.temperature_2m_min[j]),(y.precipitation_probability_max[j]??0)+'%'))
 :[0,1,2,3,4].map(n=>start+n*2).map(i=>cell(h.time[i].slice(11,13)+'h',wxKind(h.weather_code[i],h.is_day[i])[0],deg(h.temperature_2m[i]),(h.precipitation_probability[i]??0)+'%'))
 return H('Clima')+'<div class="pass" style="background-image:linear-gradient(90deg,'+(dim?'#062e37e6,#06334766':'#f5faf6fc,#edf7f1e8 65%,#eaf6efb8')+'),url('+pic(0)+')">'+S(place+' · agora')+'<div style="font:550 44px Arial,sans-serif">'+Math.round(c.temperature_2m)+'°C</div>'+wxKind(c.weather_code,c.is_day)[1]+P('Chuva '+(h.precipitation_probability[start]??0)+'% · Umidade '+c.relative_humidity_2m+'% · Vento '+Math.round(c.wind_speed_10m)+' km/h')+'</div>'+pair('Nascer do sol',hm(y.sunrise[0]))+pair('Pôr do sol',hm(y.sunset[0]))+tabs('forecast',['Por hora','5 dias'],forecast)+'<div class="stats">'+list.join('')+'</div>'+S('Porcentagem: chance de chuva.')+'<p><a href="https://open-meteo.com/" target="_blank" rel="noopener">Dados de Open-Meteo.com (CC BY 4.0)</a></p>'}
+// Foto em tela cheia. Fecha no ✕, no fundo, no Esc ou no "voltar" do aparelho.
+function lightbox(list,start){if(document.querySelector('.vclight'))return
+let n=start,x0=null;const box=document.createElement('div'),many=list.length>1,last=document.activeElement
+box.className='vclight';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Foto em tela cheia')
+box.innerHTML='<img alt="">'+(many?'<button type="button" data-p aria-label="Foto anterior">‹</button><button type="button" data-n aria-label="Próxima foto">›</button><span></span>':'')+'<button type="button" data-x aria-label="Fechar">✕</button>'
+const show=d=>{n=(n+d+list.length)%list.length;box.querySelector('img').src=list[n];if(many)box.querySelector('span').textContent=(n+1)+'/'+list.length}
+const gone=()=>{removeEventListener('popstate',gone);removeEventListener('keydown',key);box.remove();last?.isConnected&&last.focus()},close=()=>history.back()
+const key=e=>{if(e.key==='Escape')close();if(e.key==='ArrowLeft')show(-1);if(e.key==='ArrowRight')show(1)}
+box.onclick=e=>{if(e.target.closest('[data-p]'))show(-1);else if(e.target.closest('[data-n]'))show(1);else if(e.target===box||e.target.closest('[data-x]'))close()}
+box.ontouchstart=e=>x0=e.touches.length===1?e.touches[0].clientX:null
+box.ontouchend=e=>{const d=x0===null?0:e.changedTouches[0].clientX-x0;x0=null;if(many&&Math.abs(d)>50)show(d<0?1:-1)}
+history.pushState({vclight:1},'');addEventListener('popstate',gone);addEventListener('keydown',key)
+show(0);document.body.append(box);box.querySelector('[data-x]').focus()}
+document.addEventListener('click',e=>{const im=e.target.closest('#tour18 img.gallery');if(!im)return
+const own=page==='detail'?places[id]?.[14]:page==='event'?events[event]?.[7]:null
+if(own?.length)return lightbox(own,page==='detail'?photo%own.length:0)
+if(page==='detail')return lightbox([0,1,2].map(k=>shot(id,k)),photo%3)
+lightbox([im.src],0)})
 function routeView(p){const ll=placeLL(id),plain=t=>String(t||'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&')
 const d=ll?ll.join(','):encodeURIComponent(plain(p[0])+', '+plain(p[11]||'')+', BA'),apps=[['Google Maps','https://www.google.com/maps/dir/?api=1&destination='+d],['Waze','https://waze.com/ul?'+(ll?'ll=':'q=')+d+'&navigate=yes'],['Mapas da Apple','https://maps.apple.com/?daddr='+d]]
 return H('Como chegar')+P(p[0])+apps.map(([n,u])=>'<a class="row" href="'+u+'" target="_blank" rel="noopener">'+I('localizacao')+'<span class="grow">'+n+S('Abrir rota')+'</span></a>').join('')+(ll?'':P('Este lugar não tem ponto marcado. A busca será pelo nome.'))}
@@ -1079,4 +1098,14 @@ new MutationObserver(enhance).observe(document.body,{childList:true,subtree:true
 #chap18 .phone a.walink{font-weight:800;text-decoration:underline;display:inline-block;padding:10px 0;color:var(--g,#09634d)}
 #chap18.dim .phone a.walink{color:#93e5bd}
 #chap18.dim #tour18 a.row{color:#edf7f0}
+</style><style>
+#vc17 .strip.pick img{cursor:pointer;border:3px solid transparent}#vc17 .strip.pick img:first-child{border-color:var(--g)}
+#chap18 #tour18 .line:has(.stars){flex-direction:column;justify-content:center;align-items:center;gap:2px}
+#chap18 #tour18 .line:has(.stars) .stars{justify-content:center;gap:6px}
+#tour18 img.gallery{cursor:zoom-in}
+.vclight{position:fixed;inset:0;z-index:260;background:#000;display:flex;align-items:center;justify-content:center;touch-action:pan-y pinch-zoom}
+.vclight img{max-width:100%;max-height:100%;object-fit:contain}
+.vclight button{position:absolute;width:48px;height:48px;border:0;border-radius:50%;background:#0009;color:#fff;font:700 24px/1 Arial,sans-serif;cursor:pointer}
+.vclight [data-x]{top:calc(10px + env(safe-area-inset-top));right:10px}.vclight [data-p]{left:8px;top:50%}.vclight [data-n]{right:8px;top:50%}
+.vclight span{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));color:#fff;font:600 14px Arial,sans-serif;background:#0009;padding:4px 12px;border-radius:20px}
 </style></body></html>
