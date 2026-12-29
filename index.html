@@ -565,6 +565,7 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{re
 const plainText=t=>String(t||'').replace(/&#(\d+);/g,(m,c)=>String.fromCharCode(c)).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&')
 if(window.VCON){const saved=store.get('viva.prefs2',[0,1,2,3,4]);prefs.clear();saved.forEach(i=>prefs.add(i))}
 function news(){const out=[],feed=window.VCFEED||{places:[],replies:[]},now=Date.now()
+;(feed.ann||[]).forEach(a=>{if(now-Date.parse(a.created_at)<30*864e5)out.push({id:'a'+a.id,k:'aviso',icon:'notificacoes',t:esc(a.title),d:esc(a.body)+' · '+new Date(a.created_at).toLocaleDateString('pt-BR')})})
 events.forEach((ev,i)=>{const days=offset(i),wd=new Date(dateFmt(offset(i),{year:'numeric',month:'2-digit',day:'2-digit'}).split('/').reverse().join('-')+'T12:00').getDay()
 if(days<0||days>7)return;const weekend=wd===0||wd===6
 if(prefs.has(0)||(prefs.has(3)&&weekend))out.push({id:'e'+ev[6],k:'event:'+i,icon:'eventos',t:ev[0],d:(days===0?'Hoje':days===1?'Amanhã':'Em '+days+' dias')+' · '+ev[2]})})
@@ -576,7 +577,7 @@ const rain=w?.d?.daily?.precipitation_probability_max?.[0];if(rain>=60)out.push(
 return out}
 const unread=()=>{const seen=store.get('viva.seen',[]);return news().some(n=>!seen.includes(n.id))}
 function alertsView(){const list=news();if(window.VCON){store.set('viva.seen',list.map(n=>n.id));tour.dataset.news=''}
-return H('Notificações')+(list.map(n=>row(n.k,n.icon,n.t,n.d)).join('')||P('Nenhuma novidade no momento.'))+'<h3 class="group">Quero ver</h3>'+PREFS.map((x,i)=>row('pref:'+i,prefs.has(i)?'toggle-right':'toggle-left',x)).join('')+S('Os avisos aparecem aqui quando você abre o app.')}
+return H('Notificações')+row('push',window.vcPush?.on?'toggle-right':'toggle-left','Avisar na barra do celular',window.vcPush?.on?'Ativado neste aparelho':'Toque para receber os avisos da equipe')+(list.map(n=>row(n.k,n.icon,n.t,n.d)).join('')||P('Nenhuma novidade no momento.'))+'<h3 class="group">Quero ver</h3>'+PREFS.map((x,i)=>row('pref:'+i,prefs.has(i)?'toggle-right':'toggle-left',x)).join('')+S('Avisos da equipe chegam na barra do celular quando ativados. Os demais aparecem aqui quando você abre o app.')}
 // ---------- offline ----------
 let packBusy=''
 const packPhotos=t=>[...new Set([...places.filter((p,i)=>city(i).trim()===t).flatMap(p=>p[14]||[]),...events.filter(x=>x[2].trim()===t).flatMap(x=>x[7]||[])])]
@@ -597,7 +598,7 @@ return H('Compartilhar')+P(esc(text))+'<a class="primary sharelink" href="https:
 function legalView(terms){const h=t=>'<h3>'+t+'</h3>'
 return H(terms?'Termos de Serviço':'Política de Privacidade')+S('Viva Chapada · atualizado em dezembro de 2026')+(terms?
 h('Uso do guia')+P('O Viva Chapada reúne lugares e eventos informados por moradores e empreendedores. Horários, preços e condições de acesso podem mudar: confirme antes de sair.')+h('Cadastros e avaliações')+P('Publique apenas informações verdadeiras e fotos que você tem autorização para usar. Os cadastros passam por análise da equipe, que pode recusar ou remover conteúdo.')+h('Responsabilidade')+P('O app não realiza vendas nem reservas. Em trilhas e cachoeiras, avalie o clima e as condições do local e procure um guia quando indicado.'):
-h('O que guardamos')+P('Nome e foto do perfil, favoritos, roteiro, agenda, avaliações, check-ins e cadastros. Seu nome aparece nas suas avaliações, e as fotos e telefones enviados em cadastros são públicos.')+h('Localização')+P('É usada no mapa, nas distâncias, no check-in e no clima (arredondada, enviada ao Open-Meteo). Não a armazenamos.')+h('No seu aparelho')+P('O app salva neste celular uma cópia dos dados para funcionar sem internet, além das suas preferências. Sair da conta apaga essa cópia.')+h('Serviços usados')+P('Acesso pelo Google, dados no Supabase, mapas do OpenStreetMap, satélite da Esri e clima do Open-Meteo.')+h('Seus direitos')+P('Para corrigir ou excluir sua conta e seus dados, fale com a equipe do Viva Chapada.'))}
+h('O que guardamos')+P('Nome e foto do perfil, favoritos, roteiro, agenda, avaliações, check-ins e cadastros. Seu nome aparece nas suas avaliações, e as fotos e telefones enviados em cadastros são públicos.')+h('Localização')+P('É usada no mapa, nas distâncias, no check-in e no clima (arredondada, enviada ao Open-Meteo). Não a armazenamos.')+h('Notificações')+P('Se você ativar os avisos, guardamos o endereço de notificação do aparelho até você desativar ou sair da conta.')+h('No seu aparelho')+P('O app salva neste celular uma cópia dos dados para funcionar sem internet, além das suas preferências. Sair da conta apaga essa cópia.')+h('Serviços usados')+P('Acesso pelo Google, dados no Supabase, mapas do OpenStreetMap, satélite da Esri e clima do Open-Meteo.')+h('Seus direitos')+P('Para corrigir ou excluir sua conta e seus dados, fale com a equipe do Viva Chapada.'))}
 function eventTowns(){return window.VCON?[...new Set(events.map(x=>x[2]))]:locations}
 // Cartão do lugar, papel de parede em loop no login e ao fundo do app.
 let show=0,picked=false,hold=0
@@ -716,6 +717,8 @@ case 'checkin':visits.add(id);break
 case 'forecast':forecast=j;break
 case 'route':msg='Destino simulado em '+['Google Maps','Waze','Mapas da Apple'][j];break
 case 'contact':msg='Simulação concluída. Nenhuma mensagem enviada.';break
+case 'aviso':return
+case 'push':window.vcPush.toggle();return
 case 'pack':if(window.VCON){packToggle(j);return}toggle(packs,j);break
 case 'nativeShare':navigator.share({text:window.vcShareText}).catch(()=>{});return
 case 'pref':toggle(prefs,j);if(window.VCON)store.set('viva.prefs2',[...prefs]);break
@@ -770,7 +773,7 @@ draw()
 #vcAdmin button{min-height:44px;border:0;background:none;color:inherit;font:700 13px Arial,sans-serif;cursor:pointer}#vcAdmin button:disabled{opacity:.5}
 #vcAdmin [data-close]{width:44px;border-radius:50%;background:var(--p);display:grid;place-items:center}
 #vcAdmin svg{width:21px;height:21px}
-#vcAdmin nav{position:sticky;top:0;z-index:2;background:var(--bg);display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 9px;border-bottom:1px solid var(--l)}
+#vcAdmin nav{position:sticky;top:0;z-index:2;background:var(--bg);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 9px;border-bottom:1px solid var(--l)}
 #vcAdmin nav button{display:grid;justify-items:center;gap:3px;padding:8px 2px;border-radius:13px;color:var(--m);font-weight:600}
 #vcAdmin nav button[aria-pressed=true]{background:var(--p);color:var(--g);font-weight:750}#vcAdmin nav b{font-size:12px}
 #vcAdmin main{padding:2px 13px 24px}
@@ -779,6 +782,7 @@ draw()
 #vcAdmin dl{margin-top:8px}#vcAdmin dl div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--l)}
 #vcAdmin dt{color:var(--m);flex:none}#vcAdmin dd{text-align:right;white-space:pre-line}
 #vcAdmin .pics{display:flex;gap:6px;overflow-x:auto;margin-top:10px}#vcAdmin .pics img{width:84px;height:84px;object-fit:cover;border-radius:10px;flex:none}
+#vcAdmin form.send{display:grid;gap:10px;margin-bottom:14px}#vcAdmin form.send label{display:grid;gap:4px;font-weight:700}#vcAdmin form.send :is(input,textarea){font:16px Arial,sans-serif;padding:11px;border-radius:12px;border:1px solid var(--l);background:var(--p);color:inherit;width:100%;box-sizing:border-box}#vcAdmin form.send button{min-height:48px;border:0;border-radius:13px;background:var(--g);color:var(--on);font-weight:700}#vcAdmin article p{margin:8px 0 0}
 #vcAdmin .acts{display:flex;gap:8px;margin-top:12px}#vcAdmin .acts button{flex:1;border-radius:13px;background:var(--p);color:var(--g)}#vcAdmin .acts [data-ok]{background:var(--g);color:var(--on)}
 #vcAdmin .empty{display:grid;justify-items:center;gap:6px;text-align:center;padding:56px 20px;color:var(--m)}#vcAdmin .empty svg{width:40px;height:40px;color:var(--g)}#vcAdmin .empty p{color:var(--fg);font:650 15px Arial,sans-serif}
 </style>
@@ -846,7 +850,8 @@ async function load(){
   T.set({name:prof.name,avatar:prof.avatar_url||''})
 
   const stars={};ratings.forEach(r=>{const [avg,n]=stars[r.place_id]||[0,0];stars[r.place_id]=[(avg*n+r.stars)/(n+1),n+1]})
-  window.VCFEED={stars,places:pub.map(p=>({id:p.id,at:p.created_at})),replies:ratings.filter(r=>r.user_id===uid&&r.reply).map(r=>({id:r.place_id,reply:r.reply}))}
+  const ann=(await db.from('announcements').select('*').order('created_at',{ascending:false}).limit(20)).data||[]
+  window.VCFEED={stars,ann,places:pub.map(p=>({id:p.id,at:p.created_at})),replies:ratings.filter(r=>r.user_id===uid&&r.reply).map(r=>({id:r.place_id,reply:r.reply}))}
   try{localStorage.setItem(SNAP,JSON.stringify({places:T.places,events:T.events,km:T.eventKm,fav:[...T.favorites],agenda:[...T.agenda],visits:[...T.visits],trip:T.trip,ratings:{...T.ratings},comments:{...T.comments},name:prof.name,avatar:prof.avatar_url||'',feed:window.VCFEED}))}catch(e){}
 
   // área do empreendedor
@@ -878,7 +883,7 @@ window.VCHOOK={
       if(db)db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}).then(({error})=>error&&toast(error.message))
       return true
     }
-    if(k==='logout'){localStorage.removeItem(SNAP);db.auth.signOut().finally(()=>location.reload());return true}
+    if(k==='logout'){localStorage.removeItem(SNAP);dropPush().catch(()=>{}).then(()=>db.auth.signOut()).finally(()=>location.reload());return true}
     if(k==='admin'){openAdmin();return true}
     if(k==='business')save(async()=>{await load();Z.draw()})
     if(k==='contact'&&ctx.page==='detail'){
@@ -948,6 +953,34 @@ async function saveListing({kind,data,pics,files,record}){
   await q(record?db.from(table).update(row).eq('id',record.dbid):db.from(table).insert({...row,owner_id:user.id}))
 }
 
+// ---------- notificações no celular ----------
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window
+const call=async body=>{const {data,error}=await db.functions.invoke('push',{body});if(error){const m=await error.context?.json?.().catch(()=>null);throw new Error(m?.error||'Não foi possível falar com o servidor.')}return data}
+const bytes=t=>Uint8Array.from(atob((t+'='.repeat((4-t.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))
+const saveSub=s=>{const j=s.toJSON();return q(db.rpc('save_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth}))}
+const currentSub=async()=>pushOk()?(await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription():null
+async function dropPush(){const s=await currentSub();if(!s)return;await db.from('push_subscriptions').delete().eq('endpoint',s.endpoint);await s.unsubscribe()}
+window.vcPush={on:false,busy:false,
+  async toggle(){
+    if(this.busy)return
+    if(!pushOk())return toast('Neste navegador não há notificações. No iPhone, instale o app na tela de início.')
+    if(!db||!user||!navigator.onLine)return toast('Conecte à internet para mudar os avisos.')
+    this.busy=true
+    try{
+      if(this.on){await dropPush();this.on=false;toast('Avisos no celular desativados.')}
+      else{
+        if(await Notification.requestPermission()!=='granted')throw new Error('Permita as notificações do app nos ajustes do celular.')
+        const reg=await navigator.serviceWorker.ready,{publicKey}=await call({action:'key'})
+        const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(publicKey)})
+        await saveSub(sub);this.on=true;toast('Avisos ativados neste celular.')
+      }
+    }catch(e){toast(e.message)}
+    this.busy=false;T.draw()
+  }}
+async function syncPush(){try{const s=await currentSub();if(s&&Notification.permission==='granted'){await saveSub(s);window.vcPush.on=true}}catch(e){console.error(e)}}
+const openNews=()=>document.querySelector('#tour18 [data-k="bell"]')?.click()
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='avisos'&&user)load().then(()=>{T.set({page:'home'});T.draw();openNews()}).catch(()=>{})})
+
 // ---------- painel da equipe ----------
 async function openAdmin(){
   const box=document.createElement('div');box.id='vcAdmin';box.setAttribute('role','dialog');box.setAttribute('aria-label','Administração')
@@ -960,26 +993,40 @@ async function openAdmin(){
     (rows.length?'<dl>'+rows.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>':'')+
     (urls(photos).length?'<div class="pics">'+urls(photos).map(u=>'<img alt="Foto enviada" src="'+esc(u)+'">').join('')+'</div>':'')+
     '<div class="acts"><button type="button" data-no="'+table+':'+esc(id)+'">'+no+'</button><button type="button" data-ok="'+table+':'+esc(id)+'">Aprovar</button></div></article>'
-  const tabs=[['Vínculos','badge-check','Nenhum pedido de vínculo'],['Lugares','map-pin','Nenhum lugar para revisar'],['Eventos','calendar-days','Nenhum evento para revisar']]
-  let tab=0,lists=[[],[],[]]
+  const tabs=[['Vínculos','badge-check','Nenhum pedido de vínculo'],['Lugares','map-pin','Nenhum lugar para revisar'],['Eventos','calendar-days','Nenhum evento para revisar'],['Avisos','bell','Nenhum aviso enviado']]
+  let tab=0,lists=[[],[],[],[]],draft={title:'',body:''}
+  const composer=()=>'<form class="send"><label>Título<input name="title" maxlength="80" required value="'+esc(draft.title)+'"></label><label>Mensagem<textarea name="body" maxlength="300" rows="3" required>'+esc(draft.body)+'</textarea></label><button>Enviar para todos</button></form>'
   function paint(){
     box.innerHTML='<section><header><img src="/icon-192.png" alt=""><div><strong>Viva Chapada</strong><span>Administração</span></div><button type="button" data-close aria-label="Fechar">'+ic('x')+'</button></header>'+
       '<nav>'+tabs.map((t,j)=>'<button type="button" data-tab="'+j+'" aria-pressed="'+(j===tab)+'">'+ic(t[1])+'<span>'+t[0]+'</span><b>'+lists[j].length+'</b></button>').join('')+'</nav>'+
-      '<main>'+(lists[tab].length?lists[tab].join(''):'<div class="empty">'+ic('circle-check')+'<p>'+tabs[tab][2]+'</p><small>Os novos envios aparecem aqui.</small></div>')+'</main></section>'
+      '<main>'+(tab===3?composer():'')+(lists[tab].length?lists[tab].join(''):'<div class="empty">'+ic('circle-check')+'<p>'+tabs[tab][2]+'</p><small>'+(tab===3?'O aviso chega no sino de todos e na barra de quem ativou.':'Os novos envios aparecem aqui.')+'</small></div>')+'</main></section>'
     window.lucide?.createIcons()
   }
   async function render(){
-    const [links,places,events]=await Promise.all([
+    const [links,places,events,anns]=await Promise.all([
       q(db.from('link_requests').select('*,profiles(name)').eq('status','pending')),
       q(db.from('places').select('*').eq('status','pending')),
-      q(db.from('events').select('*').eq('status','pending'))])
+      q(db.from('events').select('*').eq('status','pending')),
+      q(db.from('announcements').select('*').order('created_at',{ascending:false}).limit(20))])
     lists=[links.map(l=>item('link_requests',l.user_id,l.profiles?.name,l.role+' · '+l.city,l.activity?[['Atividade',l.activity]]:[],[],'Pedir correção')),
       places.map(p=>item('places',p.id,p.name,p.town,fields(p),p.photos,'Rejeitar')),
-      events.map(e=>item('events',e.id,e.name,e.town+' · '+String(e.event_date).split('-').reverse().join('/'),fields(e),e.photos,'Rejeitar'))]
+      events.map(e=>item('events',e.id,e.name,e.town+' · '+String(e.event_date).split('-').reverse().join('/'),fields(e),e.photos,'Rejeitar')),
+      anns.map(a=>'<article><h3>'+esc(a.title)+'</h3><small>'+new Date(a.created_at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'</small><p>'+esc(a.body)+'</p><div class="acts"><button type="button" data-del="'+a.id+'">Apagar da lista</button></div></article>')]
     paint()
   }
+  box.oninput=e=>{if(e.target.closest('form.send'))draft[e.target.name]=e.target.value}
+  box.onsubmit=async e=>{
+    e.preventDefault();e.stopPropagation()
+    const b=e.target.querySelector('button'),title=draft.title.trim(),body=draft.body.trim()
+    if(!title||!body)return toast('Preencha título e mensagem.')
+    b.disabled=true;b.textContent='Enviando…'
+    try{const r=await call({action:'send',title,body});draft={title:'',body:''};await render()
+      toast(r.total?'Aviso enviado. Chegou na barra de '+r.sent+' de '+r.total+' aparelhos.':'Aviso publicado no sino. Nenhum aparelho ativou a barra ainda.')}
+    catch(err){toast(err.message);b.disabled=false;b.textContent='Enviar para todos'}
+  }
   box.onclick=async e=>{
-    const b=e.target.closest('button');if(!b)return
+    const b=e.target.closest('button');if(!b||b.closest('form.send'))return
+    if(b.dataset.del){b.disabled=true;try{await q(db.from('announcements').delete().eq('id',b.dataset.del));await render()}catch(err){toast(err.message);b.disabled=false}return}
     if('close' in b.dataset){box.remove();await load().catch(()=>{});T.draw();return}
     if('tab' in b.dataset){tab=+b.dataset.tab;paint();return}
     const [table,id]=(b.dataset.ok||b.dataset.no).split(':'),link=table==='link_requests'
@@ -999,7 +1046,8 @@ script.onload=async()=>{
   const {data:{session}}=await db.auth.getSession()
   if(!session){if(!navigator.onLine&&restore())return;window.vcBooted();return}
   user=session.user
-  try{await load();T.set({page:'home'});T.draw();Z.draw()}
+  try{await load();await syncPush();T.set({page:'home'});T.draw();Z.draw()
+    if(new URLSearchParams(location.search).has('avisos')){history.replaceState(null,'',location.pathname);openNews()}}
   catch(e){console.error(e);if(restore())return;toast('Erro ao carregar os dados: '+e.message)}
   window.vcBooted()
 }
