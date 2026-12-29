@@ -612,7 +612,7 @@ el.querySelectorAll('.thumbs button').forEach((b,j)=>b.classList.toggle('chosen'
 const night=dim||show===5,mark=el.querySelector('.lockup');mark.classList.toggle('night',night);mark.querySelector('img').src=A[night?'dark':'logo']},4500)
 const kinds=['Trilha','Cachoeira','Rio','Comércio','Turismo rural']
 function placeCard(i){const p=places[i],st=window.VCFEED?.stars?.[p[12]]
-return '<span class="grow"><span class="cardName">'+p[0]+'</span><small class="cardKind">'+kinds[p[1]]+' · '+city(i)+'</small>'+(p[4]?'<small class="cardDesc">'+p[4]+'</small>':'')+'<small class="cardMeta">'+[distance(i),money(p[3]),st?'★ '+st[0].toLocaleString('pt-BR',{maximumFractionDigits:1})+' ('+st[1]+')':''].filter(Boolean).join(' · ')+'</small></span>'}
+return '<span class="grow"><span class="cardName">'+p[0]+'</span><small class="cardKind">'+kinds[p[1]]+' · '+city(i)+'</small>'+(p[4]?'<small class="cardDesc">'+p[4]+'</small>':'')+'<small class="cardMeta">'+[distance(i),money(p[3]),st?'★ '+st[0].toLocaleString('pt-BR',{maximumFractionDigits:1})+' ('+st[1]+')':''].filter(Boolean).map(x=>'<span>'+x+'</span>').join('')+'</small></span>'}
 function routeView(p){const ll=placeLL(id),plain=t=>String(t||'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&')
 const d=ll?ll.join(','):encodeURIComponent(plain(p[0])+', '+plain(p[11]||'')+', BA'),apps=[['Google Maps','https://www.google.com/maps/dir/?api=1&destination='+d],['Waze','https://waze.com/ul?'+(ll?'ll=':'q=')+d+'&navigate=yes'],['Mapas da Apple','https://maps.apple.com/?daddr='+d]]
 return H('Como chegar')+P(p[0])+apps.map(([n,u])=>'<a class="row" href="'+u+'" target="_blank" rel="noopener">'+I('localizacao')+'<span class="grow">'+n+S('Abrir rota')+'</span></a>').join('')+(ll?'':P('Este lugar não tem ponto marcado. A busca será pelo nome.'))}
@@ -1186,15 +1186,18 @@ new MutationObserver(enhance).observe(document.body,{childList:true,subtree:true
 #tour18[data-news="1"] [data-k="bell"]{position:relative}#tour18[data-news="1"] [data-k="bell"]::after{content:'';position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:#e8590c}
 #chap18 #tour18 a.sharelink{display:flex;justify-content:center;align-items:center;min-height:48px;border-radius:13px;background:#09634d;color:#fff;font-weight:700;text-decoration:none;margin:10px 0}
 </style><style>
-#chap18 #tour18 .near{border:1px solid var(--l);border-radius:18px;background:#fffffff2;padding:8px 6px 8px 8px;margin:10px 0;align-items:center;box-shadow:0 2px 8px #0b2a2012}
+#chap18 #tour18 .near{position:relative;display:flex;border:1px solid var(--l);border-radius:16px;background:#fffffff2;padding:7px;margin:8px 0;box-shadow:0 2px 8px #0b2a2012}
 #chap18.dim #tour18 .near{background:#17362dee}
-#chap18 #tour18 .near>button:first-child{align-items:flex-start;padding:0;gap:11px}
-#chap18 #tour18 .near .thumb{width:92px;height:108px;flex:none;object-fit:cover}
-#chap18 #tour18 .near .grow{display:grid;gap:3px;min-width:0}
-#chap18 #tour18 .near .cardName{font-size:16px;font-weight:700;line-height:1.2}
-#chap18 #tour18 .near .grow small{margin:0;font-weight:500;font-size:13px}
-#chap18 #tour18 .near .cardDesc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--m)}
-#chap18 #tour18 .near .cardMeta{font-weight:700;color:var(--g)}
+#chap18 #tour18 .near>button:first-child{align-items:stretch;padding:0;gap:10px;min-height:0}
+#chap18 #tour18 .near .thumb{width:118px;height:80px;flex:none;align-self:center;object-fit:cover;border-radius:11px}
+#chap18 #tour18 .near .grow{display:flex;flex-direction:column;justify-content:space-between;gap:1px;min-width:0;flex:1}
+#chap18 #tour18 .near .cardName,#chap18 #tour18 .near .cardKind,#chap18 #tour18 .near .cardDesc{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chap18 #tour18 .near .cardName{font-size:15px;font-weight:700;line-height:1.25;padding-right:34px}
+#chap18 #tour18 .near .grow small{margin:0;font-weight:500;font-size:12px;line-height:1.35}
+#chap18 #tour18 .near .cardKind{padding-right:34px}
+#chap18 #tour18 .near .cardDesc{color:var(--m)}
+#chap18 #tour18 .near .grow .cardMeta{display:flex;justify-content:space-between;gap:6px;font-weight:700;color:var(--g);padding-right:4px;white-space:nowrap}
+#chap18 #tour18 .near>.round{position:absolute;top:3px;right:3px;width:36px;height:36px;min-height:36px}
 #chap18 #tour18 .start .wordmark{margin:auto 0;width:88%;max-width:314px}
 html.vc-wall{background:#fffdf8}html.vc-wall.vc-dim{background:#0e231e}
 html.vc-wall body{background:transparent!important}
