@@ -111,6 +111,37 @@ if('x' in b.dataset)close()
 if('ok' in b.dataset){const c=map.getCenter().wrap();setPoint(box,[c.lat,c.lng]);close()}
 if('layer' in b.dataset){const on=map.hasLayer(sat);map.removeLayer(on?sat:streets);(on?streets:sat).addTo(map);b.textContent=on?'Ver satélite':'Ver ruas'}
 if('gps' in b.dataset){const say=t=>back.querySelector('p').textContent=t;if(!navigator.geolocation)return say('Localização indisponível.');navigator.geolocation.getCurrentPosition(g=>back.isConnected&&map.setView([g.coords.latitude,g.coords.longitude],18),()=>say('Permita o acesso à localização.'),{enableHighAccuracy:true,timeout:15000})}}}
+// Fotos: preparadas já na escolha (qualquer tamanho; HEIC convertido), reduzidas para 1600 px em JPEG.
+const HEIC_LIB=['https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js','sha384-f0j56i/85T2+bZ9Y5sSaw7lvxHImEr3LuncAm2tNkfvJdhfcNBPj7ES//QWvXCYC']
+const heicScript=()=>window.HeicTo?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=HEIC_LIB[0];s.integrity=HEIC_LIB[1];s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('rede'))};document.head.append(s)})
+const decodeImg=blob=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(blob);i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('decode'))};i.src=u})
+async function preparePhoto(file){
+let buf;try{buf=await file.arrayBuffer()}catch(e){throw new Error('o aparelho não liberou o arquivo (se estiver na nuvem, baixe antes)')}
+let blob=new Blob([buf],{type:file.type}),img
+const head=String.fromCharCode(...new Uint8Array(buf.slice(4,12)))
+if(/^ftyp(hei|hev|mif1|msf1)/.test(head)){
+try{await heicScript();blob=await window.HeicTo({blob,type:'image/jpeg',quality:.9})}catch(e){console.error(e);throw new Error('não foi possível converter o HEIC (verifique a internet)')}}
+try{img=await decodeImg(blob)}catch(e){try{img=await createImageBitmap(blob)}catch(e2){throw new Error('formato não reconhecido')}}
+const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,k=Math.min(1,1600/Math.max(w,h)),c=document.createElement('canvas')
+c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k))
+const g=c.getContext('2d');if(g){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height)}
+const out=g&&await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82))
+if(out)return out
+if(/^image\/(jpeg|png|webp)$/.test(blob.type)&&blob.size<=5242880)return blob
+throw new Error('foto grande demais para este aparelho preparar')
+}
+let preparing=false
+async function addPhotos(input){
+const chosen=Array.from(input.files),target=pics,note=t=>{let el=main.querySelector('.photomsg');if(!el){const s=main.querySelector('.strip');if(!s)return;el=document.createElement('p');el.className='photomsg';el.setAttribute('role','status');s.before(el)}el.textContent=t}
+const bad=[];let over=0;preparing=true
+for(const [n,file] of chosen.entries()){
+if(target.length>=8){over=chosen.length-n;break}
+note('Preparando foto '+(n+1)+' de '+chosen.length+'…')
+try{const out=await preparePhoto(file);if(pics!==target)break;const u=URL.createObjectURL(out);files.set(u,out);target.push(u);const s=main.querySelector('.strip');if(s)s.innerHTML=gallery(target)}
+catch(e){bad.push(file.name+': '+e.message)}}
+preparing=false;input.value=''
+note([bad.length?'Não entraram — '+bad.join('; ')+'.':'',over?'Máximo de 8 fotos; '+over+' ficaram de fora.':''].join(' ').trim())
+}
 const field=(n,l=fields[n],t='text',req=true)=>'<label>'+l+'<input name="'+n+'" type="'+t+'" value="'+E(data[n])+'" '+(req?'required':'placeholder="Opcional"')+' '+(t==='number'?'min="0" step="0.01"':'')+'></label>',area=(n,l,req=false)=>'<label>'+l+'<textarea rows="3" name="'+n+'" '+(req?'required':'')+'>'+E(data[n])+'</textarea></label>',select=(n,l,a)=>'<label>'+l+'<select name="'+n+'">'+a.map(t=>'<option '+(data[n]===t?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'
 const gallery=a=>a.map((src,j)=>'<img src="'+src+'" alt="Foto '+(j+1)+'">').join('')
 const details=d=>Object.keys(fields).filter(k=>d[k]).map(k=>pair(fields[k],k==='date'?d[k].split('-').reverse().join('/'):['price','cost'].includes(k)?(+d[k]?Number(d[k]).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'Grátis'):d[k])).join('')
@@ -122,7 +153,7 @@ f=field('name',['Nome do empreendimento','Nome do evento','Nome do atrativo'][ki
 if(kind===0)f=field('hours','Dias e horários de atendimento')+field('cost','Preço médio por pessoa (R$)','number')+area('menu','Cardápio ou serviços · Um por linha')+field('url','Instagram ou site','text',false)
 if(kind===1)f=field('owner')+field('date','Data do evento','date')+field('start','Início','time')+field('end','Fim','time',false)+field('price','Ingresso em R$ · 0 para gratuito','number')+field('tickets','Onde comprar','text',false)+area('program','Programação',true)
 if(kind===2)f=field('hours','Dias e horários de visita')+field('price','Entrada em R$ · 0 para gratuita','number')+select('guide','Guia',['A confirmar','Obrigatório','Opcional','Recomendado','Não necessário'])+select('signal','Sinal de celular',['A confirmar','Bom','Fraco','Sem sinal'])+select('web','Internet',['A confirmar','Wi-Fi','Dados móveis','Sem acesso'])+area('notes','Avisos e condições de acesso')
-f+=area('desc','Descrição complementar')+'<label class="upload">'+I('images')+' Adicionar fotos · mínimo 2<input type="file" id="photos70" multiple accept="image/*"></label><div class="strip">'+gallery(pics)+'</div>'+B('clear','Limpar fotos')
+f+=area('desc','Descrição complementar')+'<label class="upload">'+I('images')+' Adicionar fotos · mínimo 2<input type="file" id="photos70" multiple accept="image/*,.heic,.heif"></label><div class="strip">'+gallery(pics)+'</div>'+B('clear','Limpar fotos')
 }else f=S('Confira as informações antes de salvar.')+details(data)+'<div class="strip">'+gallery(pics)+'</div>'
 return html+form(f,part===2?(editing<0?'Concluir cadastro':'Salvar alterações'):'Continuar')
 }
@@ -183,7 +214,7 @@ default:go(a)
 }
 draw()
 })
-root.addEventListener('change',e=>{if(e.target.id==='photos70'){pics.push(...Array.from(e.target.files).filter(x=>x.type.startsWith('image/')).map(x=>{const u=URL.createObjectURL(x);files.set(u,x);return u}));main.querySelector('.strip').innerHTML=gallery(pics);e.target.value=''}})
+root.addEventListener('change',e=>{if(e.target.id==='photos70')addPhotos(e.target)})
 root.addEventListener('submit',e=>{
 e.preventDefault()
 let values=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,String(v).trim()])),err=main.querySelector('[role=alert]')
@@ -196,6 +227,7 @@ if(page!=='wizard')return
 Object.assign(data,values)
 if(part===0&&data.phone&&!/^(?:55)?[1-9]\d{9,10}$/.test(data.phone.replace(/[ ()+.\-]/g,''))){err.textContent='Informe o telefone com DDD ou deixe o campo vazio.';return}
 if(part===1&&kind===1&&data.end&&data.end<=data.start){err.textContent='O fim deve ser depois do início no mesmo dia. Para um evento que termina no dia seguinte, deixe o fim em branco.';return}
+if(part===1&&preparing){err.textContent='Aguarde as fotos ficarem prontas.';return}
 if(part===1&&pics.length<2){err.textContent='Adicione pelo menos 2 fotos.';err.scrollIntoView({block:'center'});return}
 if(part===0&&(data.lat||data.lng)){
 let x=Number(data.lat.replace(',','.')),y=Number(data.lng.replace(',','.'))
@@ -524,7 +556,7 @@ case 'gps':return H('Como chegar')+P(p[0])+['Google Maps','Waze','Mapas da Apple
 case 'location':return H(window.VCON?'Localização':'Localização simulada')+row('useGps','localizacao','Usar minha localização')+locations.map((x,i)=>row('setPos:'+i,i===pos?'check':'localizacao',x+' · BA')).join('')
 case 'profile':return '<div class="profile">'+face()+'<div class="grow"><h3>'+esc(name)+'</h3>'+(biz.querySelector('#vc17').dataset.verified==='true'?S(I('verificado')+' Empreendedor verificado'):'')+B('edit','Editar perfil')+'</div></div><div class="pass" style="background-image:linear-gradient(90deg,'+(dim?'#052f2ae0,#062c2177':'#f5faf6fc,#edf7f1e8 65%,#eaf6efb8')+'),url('+pic(scene)+')">'+H('Passaporte Viva Chapada')+P(visits.size+' de '+places.length+' lugares visitados')+B('pass','Ver conquistas →')+'</div>'+[['Meus lugares',[['favorites','favoritos','Favoritos'],['trip','roteiro','Meu roteiro'],['agenda','eventos','Minha agenda']]],['Na região',[['weather','clima','Clima'],['offline','offline','Modo offline']]],['Preferências',[['theme',dim?'sun':'moon',dim?'Usar tema claro':'Usar tema escuro'],['background','galeria','Plano de fundo'],['alerts','notificacoes','Notificações']]],['Para negócios',[['business','comercios','Área do empreendedor'],...(window.VCADMIN?[['admin','shield','Administração']]:[])]],['Conta',[['terms','file-text','Termos de Serviço'],['privacy','shield','Privacidade'],['logout','log-out','Sair']]]].map(([t,l])=>'<h3 class="group">'+t+'</h3>'+l.map(x=>row(...x)).join('')).join('')
 case 'background':return H('Plano de fundo')+P('Escolha a paisagem do login e do passaporte.')+'<img class="gallery" alt="" src="'+pic(scene)+'">'+P(titles[scene])+thumbs()+goBtn('back','Concluir')
-case 'edit':return H('Meu perfil')+'<label>Nome completo<input id="name18" value="'+esc(name)+'"></label><label>Foto<input id="avatar18" type="file" accept="image/*"></label>'+goBtn('saveName','Salvar perfil')
+case 'edit':return H('Meu perfil')+'<label>Nome completo<input id="name18" value="'+esc(name)+'"></label><label>Foto<input id="avatar18" type="file" accept="image/*,.heic,.heif"></label>'+goBtn('saveName','Salvar perfil')
 case 'pass':return H('Passaporte')+P(visits.size?'Primeira conquista · Visitante da Chapada':'Registre uma visita para ganhar o primeiro selo.')+[...visits].map(placeRow).join('')
 case 'alerts':return H('Notificações')+P(on?'Ativadas na simulação':'Desativadas pelo sino')+['Eventos','Ofertas','Novos locais','Favoritos','Clima','Fim de semana'].map((x,i)=>row('pref:'+i,prefs.has(i)?'toggle-right':'toggle-left',x)).join('')
 case 'favorites':return H('Favoritos')+([...favorites].map(placeRow).join('')||P('Use o coração para guardar lugares.'))+goBtn('explore','Explorar')
@@ -730,21 +762,10 @@ async function load(){
     link?{role:link.role,city:link.city,activity:link.activity}:{city:'Bonito, BA'})
 }
 
-// Aceita foto de qualquer tamanho: reduz para no máximo 1600 px e grava em JPEG antes de enviar.
-async function compress(file){
-  const img=new Image(),src=URL.createObjectURL(file)
-  try{img.src=src;await img.decode()}catch(e){throw new Error('Não foi possível ler esta foto. Use JPG, PNG ou WebP.')}
-  finally{URL.revokeObjectURL(src)}
-  const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas')
-  c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k))
-  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height)
-  const out=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82))
-  if(!out)throw new Error('Não foi possível preparar esta foto.')
-  return out
-}
-async function upload(file){
-  const path=user.id+'/'+crypto.randomUUID()+'.jpg'
-  await q(db.storage.from('photos').upload(path,await compress(file),{contentType:'image/jpeg'}))
+async function upload(file){ // já chega preparada pelo formulário (JPEG, salvo reserva)
+  const ext={'image/png':'png','image/webp':'webp'}[file.type]||'jpg'
+  const path=user.id+'/'+crypto.randomUUID()+'.'+ext
+  await q(db.storage.from('photos').upload(path,file,{contentType:file.type||'image/jpeg'}))
   return path
 }
 
@@ -1036,4 +1057,4 @@ new MutationObserver(enhance).observe(document.body,{childList:true,subtree:true
 .vcpick .area::after{content:'';position:absolute;left:50%;top:50%;z-index:1000;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #000a;pointer-events:none}
 .vcpick .bar{display:flex;gap:8px;padding:10px 12px}.vcpick .bar .ok{flex:1;background:#09634d;border-color:#09634d;color:#fff}
 .vcpick .leaflet-control-attribution{font-size:9px}
-</style></body></html>
+</style><style>#vc17 .photomsg{margin:0;font-weight:700}#vc17 .photomsg:empty{display:none}</style></body></html>
