@@ -52,5 +52,6 @@
       "destination": "https://vivachapada.vercel.app/:path*",
       "permanent": false
     }
-  ]
+  ],
+  "cleanUrls": true
 }

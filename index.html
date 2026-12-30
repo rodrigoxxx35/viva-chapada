@@ -598,8 +598,8 @@ return H('Compartilhar')+P(esc(text))+'<a class="primary sharelink" href="https:
 // ---------- textos legais ----------
 function legalView(terms){const h=t=>'<h3>'+t+'</h3>'
 return H(terms?'Termos de Serviço':'Política de Privacidade')+S('Viva Chapada · atualizado em dezembro de 2026')+(terms?
-h('Uso do guia')+P('O Viva Chapada reúne lugares e eventos informados por moradores e empreendedores. Horários, preços e condições de acesso podem mudar: confirme antes de sair.')+h('Cadastros e avaliações')+P('Publique apenas informações verdadeiras e fotos que você tem autorização para usar. Os cadastros passam por análise da equipe, que pode recusar ou remover conteúdo.')+h('Responsabilidade')+P('O app não realiza vendas nem reservas. Em trilhas e cachoeiras, avalie o clima e as condições do local e procure um guia quando indicado.'):
-h('O que guardamos')+P('Nome e foto do perfil, favoritos, roteiro, agenda, avaliações, check-ins e cadastros. Seu nome aparece nas suas avaliações, e as fotos e telefones enviados em cadastros são públicos.')+h('Localização')+P('É usada no mapa, nas distâncias, no check-in e no clima (arredondada, enviada ao Open-Meteo). Não a armazenamos.')+h('Notificações')+P('Se você ativar os avisos, guardamos o endereço de notificação do aparelho até você desativar ou sair da conta.')+h('No seu aparelho')+P('O app salva neste celular uma cópia dos dados para funcionar sem internet, além das suas preferências. Sair da conta apaga essa cópia.')+h('Serviços usados')+P('Acesso pelo Google, dados no Supabase, mapas do OpenStreetMap, satélite da Esri e clima do Open-Meteo.')+h('Seus direitos')+P('Para corrigir ou excluir sua conta e seus dados, fale com a equipe do Viva Chapada.'))}
+h('Uso do guia')+P('O Viva Chapada reúne lugares e eventos informados por moradores e empreendedores. Horários, preços e condições de acesso podem mudar: confirme antes de sair.')+h('Cadastros e avaliações')+P('Publique apenas informações verdadeiras e fotos que você tem autorização para usar. Os cadastros passam por análise da equipe, que pode recusar ou remover conteúdo.')+h('Conteúdo proibido')+P('É proibido publicar conteúdo ofensivo, discurso de ódio, violência, assédio, conteúdo sexual, qualquer forma de abuso ou exploração de crianças, golpes, informações falsas ou material sem autorização. Use Denunciar para avisar a equipe e Bloquear para deixar de ver um usuário. A equipe pode remover conteúdo e contas.')+h('Responsabilidade')+P('O app não realiza vendas nem reservas. Em trilhas e cachoeiras, avalie o clima e as condições do local e procure um guia quando indicado.'):
+h('O que guardamos')+P('Nome e foto do perfil, favoritos, roteiro, agenda, avaliações, check-ins e cadastros. Seu nome aparece nas suas avaliações, e as fotos e telefones enviados em cadastros são públicos.')+h('Localização')+P('É usada no mapa, nas distâncias, no check-in e no clima (arredondada, enviada ao Open-Meteo). Não a armazenamos.')+h('Notificações')+P('Se você ativar os avisos, guardamos o endereço de notificação do aparelho até você desativar ou sair da conta.')+h('No seu aparelho')+P('O app salva neste celular uma cópia dos dados para funcionar sem internet, além das suas preferências. Sair da conta apaga essa cópia.')+h('Serviços usados')+P('Acesso pelo Google, dados no Supabase, mapas do OpenStreetMap, satélite da Esri e clima do Open-Meteo.')+h('Seus direitos')+P('Você pode corrigir seu perfil e excluir a conta em Perfil, Excluir minha conta. A exclusão apaga perfil, favoritos, roteiro, agenda, avaliações, check-ins, cadastros e fotos. Instruções em vivachapada.vercel.app/excluir-conta.'))}
 function eventTowns(){return window.VCON?[...new Set(events.map(x=>x[2]))]:locations}
 // Cartão do lugar, papel de parede em loop no login e ao fundo do app.
 let show=0,picked=false,hold=0
@@ -619,8 +619,10 @@ const chips=[distance(i),money(p[3]),p[13]?.bath==='Sim'?'Banho':''].filter(Bool
 return '<span class="grow"><span class="cardName">'+p[0]+'</span><small class="cardKind"><span>'+kinds[p[1]]+' · '+city(i)+'</span>'+rate+'</small>'+(p[4]?'<small class="cardDesc">'+p[4]+'</small>':'')+'<small class="cardMeta">'+chips.map(x=>'<span>'+x+'</span>').join('')+'</small></span>'}
 function addBtn(k,t){return biz.querySelector('#vc17').dataset.seal?'<button data-k="register:'+k+'" class="addbtn" aria-label="Cadastrar '+t.toLowerCase()+'">+ '+t+'</button>':''}
 function reviewList(pid){const l=(window.VCFEED?.reviews||[]).filter(r=>r.place===pid)
-return '<h3>Avaliações'+(l.length?' · '+l.length:'')+'</h3>'+(l.map(r=>'<div class="review"><b>'+esc(r.author||'Visitante')+'</b><span aria-label="'+r.stars+' de 5 estrelas">'+'★'.repeat(r.stars)+'☆'.repeat(5-r.stars)+'</span>'+(r.comment?'<p>'+esc(r.comment)+'</p>':'')+(r.reply?'<p class="answer"><b>Resposta:</b> '+esc(r.reply)+'</p>':'')+'</div>').join('')||P('Ainda não há avaliações. Toque nas estrelas para avaliar.'))}
+return '<h3>Avaliações'+(l.length?' · '+l.length:'')+'</h3>'+(l.map(r=>'<div class="review"><b>'+esc(r.author||'Visitante')+'</b><span aria-label="'+r.stars+' de 5 estrelas">'+'★'.repeat(r.stars)+'☆'.repeat(5-r.stars)+'</span>'+(r.comment?'<p>'+esc(r.comment)+'</p>':'')+(r.reply?'<p class="answer"><b>Resposta:</b> '+esc(r.reply)+'</p>':'')+(r.uid&&r.uid!==window.VCFEED?.me?'<div class="mod"><button type="button" data-vc="report" data-t="review:'+pid+':'+r.uid+'">Denunciar</button><button type="button" data-vc="block" data-t="'+r.uid+'">Bloquear</button></div>':'')+'</div>').join('')||P('Ainda não há avaliações. Toque nas estrelas para avaliar.'))}
 function paintHeart(j){const on=favorites.has(j);tour.querySelectorAll('[data-k="fav:'+j+'"]').forEach(b=>{b.classList.toggle('fav',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Remover dos favoritos':'Favoritar');b.classList.remove('pop');if(on){void b.offsetWidth;b.classList.add('pop')}})}
+function modBtns(t){const o=window.VCFEED?.owners?.[t]
+return '<button type="button" class="flag" data-vc="report" data-t="'+t+'">Denunciar este cadastro</button>'+(o&&o!==window.VCFEED.me?'<button type="button" class="flag" data-vc="block" data-t="'+o+'">Bloquear quem cadastrou</button>':'')}
 function routeView(p){const ll=placeLL(id),plain=t=>String(t||'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&')
 const d=ll?ll.join(','):encodeURIComponent(plain(p[0])+', '+plain(p[11]||'')+', BA'),apps=[['Google Maps','https://www.google.com/maps/dir/?api=1&destination='+d],['Waze','https://waze.com/ul?'+(ll?'ll=':'q=')+d+'&navigate=yes'],['Mapas da Apple','https://maps.apple.com/?daddr='+d]]
 return H('Como chegar')+P(p[0])+apps.map(([n,u])=>'<a class="row" href="'+u+'" target="_blank" rel="noopener">'+I('localizacao')+'<span class="grow">'+n+S('Abrir rota')+'</span></a>').join('')+(ll?'':P('Este lugar não tem ponto marcado. A busca será pelo nome.'))}
@@ -636,13 +638,13 @@ let ids=allIds.filter(i=>cat<0||places[i][1]===cat)
 return L(H('Explorar'),addBtn(2,'Atrativo'))+select('cat',['Todas as categorias',...categories.slice(0,5)],cat+1)+P(ids.length+' lugares · Mais próximos primeiro')+ids.slice(batch*5,batch*5+5).map(placeRow).join('')+L(batch?B('prevBatch','‹ Anterior'):'<span></span>',batch*5+5<ids.length?B('nextBatch','Próxima ›'):'')}
 case 'map':return mapScreen()
 case 'events':return L(H('Eventos'),B('agenda','Minha agenda'))+L(S(window.VCON?'Próximos eventos':'Próximos eventos · Datas simuladas'),addBtn(1,'Evento'))+tabs('filter',['Região',...eventTowns()],filter)+(order().filter(i=>!filter||events[i][2]===eventTowns()[filter-1]).map(eventRow).join('')||P('Sem eventos.'))
-case 'event':return '<img class="gallery" alt="" src="'+(e[7]?.[0]||pic(e[5]))+'">'+H(e[0])+P(schedule(event)+' · '+e[2]+' · '+money(e[4]))+e[3].split('|').map(t=>pair(...t.split(' · '))).join('')+(e[8]?pair('Telefone',waLink(e[8])):'')+goBtn('saveEvent',agenda.has(event)?'Remover da agenda':'Adicionar à agenda','eventos')+B('share','Compartilhar','secondary')
+case 'event':return '<img class="gallery" alt="" src="'+(e[7]?.[0]||pic(e[5]))+'">'+H(e[0])+P(schedule(event)+' · '+e[2]+' · '+money(e[4]))+e[3].split('|').map(t=>pair(...t.split(' · '))).join('')+(e[8]?pair('Telefone',waLink(e[8])):'')+goBtn('saveEvent',agenda.has(event)?'Remover da agenda':'Adicionar à agenda','eventos')+B('share','Compartilhar','secondary')+(window.VCON?modBtns('event:'+e[6]):'')
 case 'agenda':return H('Minha agenda')+(order().filter(i=>agenda.has(i)).map(eventRow).join('')||P('Salve seus eventos favoritos aqui.'))+goBtn('tab:events','Ver eventos')
-case 'detail':return '<div class="banner"><img class="gallery" alt="Paisagem ilustrativa" src="'+shot(id,photo)+'">'+ctl('pause',paused?'play':'pause',paused?'Retomar fotos':'Pausar fotos','over top')+ctl('photo','chevron-right','Próxima imagem','over bottom')+'</div>'+L(H(p[0]),heart(id))+'<small class="photoCount">'+city(id)+' · '+distance(id)+' · '+(photo+1)+'/3</small>'+P(p[4])+'<div class="tools">'+goBtn('gps','Como chegar','localizacao')+B('add',I('roteiro')+(trip.some(x=>x.id===id)?' Ver roteiro':' Roteiro'),'secondary')+'</div>'+L('<div class="stars">'+[1,2,3,4,5].map(n=>B('rate:'+n,I('star'),n<=ratings[id]?'on':'')).join('')+'</div>',ratings[id]?B('comment','Comentar'):S('Avaliar'))+(!window.VCON&&comments[id]?P(esc(comments[id])):'')+(window.VCON?info(p,isShop):isShop?pair('Telefone','(75) 9XXXX-010'+id)+pair('Preço médio',money(p[3]))+B('contact','WhatsApp · Simular contato','secondary')+P(id===9?'Hospedagem com café da manhã.':'Cardápio')+(id===1?pair('Café coado','R$ 6')+pair('Bolo de milho','R$ 8'):id===4?pair('Galinha caipira','R$ 32')+pair('Suco','R$ 6'):''):pair('Entrada',money(p[3]))+pair('Sinal de celular',id%2?'Fraco':'Intermitente')+pair('Internet',id===8?'Wi-Fi':'Sem acesso')+pair('Guia',id%2?'Opcional':'Obrigatório')+note('Aviso de exemplo · Confirme as condições de acesso antes de sair.'))+B('checkin',visits.has(id)?'Visita registrada':window.VCON?'Fazer check-in':'Simular check-in','secondary')+(window.VCON?reviewList(p[12]):'')
+case 'detail':return '<div class="banner"><img class="gallery" alt="Paisagem ilustrativa" src="'+shot(id,photo)+'">'+ctl('pause',paused?'play':'pause',paused?'Retomar fotos':'Pausar fotos','over top')+ctl('photo','chevron-right','Próxima imagem','over bottom')+'</div>'+L(H(p[0]),heart(id))+'<small class="photoCount">'+city(id)+' · '+distance(id)+' · '+(photo+1)+'/3</small>'+P(p[4])+'<div class="tools">'+goBtn('gps','Como chegar','localizacao')+B('add',I('roteiro')+(trip.some(x=>x.id===id)?' Ver roteiro':' Roteiro'),'secondary')+'</div>'+L('<div class="stars">'+[1,2,3,4,5].map(n=>B('rate:'+n,I('star'),n<=ratings[id]?'on':'')).join('')+'</div>',ratings[id]?B('comment','Comentar'):S('Avaliar'))+(!window.VCON&&comments[id]?P(esc(comments[id])):'')+(window.VCON?info(p,isShop):isShop?pair('Telefone','(75) 9XXXX-010'+id)+pair('Preço médio',money(p[3]))+B('contact','WhatsApp · Simular contato','secondary')+P(id===9?'Hospedagem com café da manhã.':'Cardápio')+(id===1?pair('Café coado','R$ 6')+pair('Bolo de milho','R$ 8'):id===4?pair('Galinha caipira','R$ 32')+pair('Suco','R$ 6'):''):pair('Entrada',money(p[3]))+pair('Sinal de celular',id%2?'Fraco':'Intermitente')+pair('Internet',id===8?'Wi-Fi':'Sem acesso')+pair('Guia',id%2?'Opcional':'Obrigatório')+note('Aviso de exemplo · Confirme as condições de acesso antes de sair.'))+B('checkin',visits.has(id)?'Visita registrada':window.VCON?'Fazer check-in':'Simular check-in','secondary')+(window.VCON?reviewList(p[12])+modBtns('place:'+p[12]):'')
 case 'comment':return H('Comentário opcional')+'<textarea id="text18" rows="4" aria-label="Comentário">'+esc(comments[id]||'')+'</textarea>'+goBtn('commentSave','Salvar')
 case 'gps':return routeView(p)
 case 'location':return H(window.VCON?'Localização':'Localização simulada')+row('useGps','localizacao','Usar minha localização')+(window.VCON?townList().map((x,i)=>row('setTown:'+i,x===town&&!me?'check':'localizacao',x+' · BA')).join('')||P('Ainda não há cidades com lugares cadastrados.'):locations.map((x,i)=>row('setPos:'+i,i===pos?'check':'localizacao',x+' · BA')).join(''))
-case 'profile':return '<div class="profile">'+face()+'<div class="grow"><h3>'+esc(name)+'</h3>'+(biz.querySelector('#vc17').dataset.seal?S(I('verificado')+' '+biz.querySelector('#vc17').dataset.seal):'')+B('edit','Editar perfil')+'</div></div><div class="pass" style="background-image:linear-gradient(90deg,'+(dim?'#052f2ae0,#062c2177':'#f5faf6fc,#edf7f1e8 65%,#eaf6efb8')+'),url('+pic(scene)+')">'+H('Passaporte Viva Chapada')+P(visits.size+' de '+places.length+' lugares visitados')+B('pass','Ver conquistas →')+'</div>'+[['Meus lugares',[['favorites','favoritos','Favoritos'],['trip','roteiro','Meu roteiro'],['agenda','eventos','Minha agenda']]],['Na região',[['weather','clima','Clima'],['offline','offline','Modo offline']]],['Preferências',[['theme',dim?'sun':'moon',dim?'Usar tema claro':'Usar tema escuro'],['background','galeria','Plano de fundo'],['alerts','notificacoes','Notificações']]],['Comunidade',[['business','comercios','Colaborador comunitário'],...(window.VCADMIN?[['admin','shield','Administração']]:[])]],['Conta',[['terms','file-text','Termos de Serviço'],['privacy','shield','Privacidade'],['logout','log-out','Sair']]]].map(([t,l])=>'<h3 class="group">'+t+'</h3>'+l.map(x=>row(...x)).join('')).join('')
+case 'profile':return '<div class="profile">'+face()+'<div class="grow"><h3>'+esc(name)+'</h3>'+(biz.querySelector('#vc17').dataset.seal?S(I('verificado')+' '+biz.querySelector('#vc17').dataset.seal):'')+B('edit','Editar perfil')+'</div></div><div class="pass" style="background-image:linear-gradient(90deg,'+(dim?'#052f2ae0,#062c2177':'#f5faf6fc,#edf7f1e8 65%,#eaf6efb8')+'),url('+pic(scene)+')">'+H('Passaporte Viva Chapada')+P(visits.size+' de '+places.length+' lugares visitados')+B('pass','Ver conquistas →')+'</div>'+[['Meus lugares',[['favorites','favoritos','Favoritos'],['trip','roteiro','Meu roteiro'],['agenda','eventos','Minha agenda']]],['Na região',[['weather','clima','Clima'],['offline','offline','Modo offline']]],['Preferências',[['theme',dim?'sun':'moon',dim?'Usar tema claro':'Usar tema escuro'],['background','galeria','Plano de fundo'],['alerts','notificacoes','Notificações']]],['Comunidade',[['business','comercios','Colaborador comunitário'],...(window.VCADMIN?[['admin','shield','Administração']]:[])]],['Conta',[['terms','file-text','Termos de Serviço'],['privacy','shield','Privacidade'],['logout','log-out','Sair']]]].map(([t,l])=>'<h3 class="group">'+t+'</h3>'+l.map(x=>row(...x)).join('')).join('')+(window.VCON?(window.VCFEED?.blocked?'<button type="button" class="flag" data-vc="unblock">Desbloquear usuários ('+window.VCFEED.blocked+')</button>':'')+'<button type="button" class="flag danger" data-vc="delete">Excluir minha conta</button>':'')
 case 'background':return H('Plano de fundo')+P('Escolha a paisagem do login e do passaporte.')+'<img class="gallery" alt="" src="'+pic(scene)+'">'+P(titles[scene])+thumbs()+goBtn('back','Concluir')
 case 'edit':return H('Meu perfil')+'<label>Nome completo<input id="name18" value="'+esc(name)+'"></label><label>Foto<input id="avatar18" type="file" accept="image/*,.heic,.heif"></label>'+goBtn('saveName','Salvar perfil')
 case 'pass':return H('Passaporte')+P(visits.size?'Primeira conquista · Visitante da Chapada':'Registre uma visita para ganhar o primeiro selo.')+[...visits].map(placeRow).join('')
@@ -782,8 +784,8 @@ draw()
 #vcAdmin button{min-height:44px;border:0;background:none;color:inherit;font:700 13px Arial,sans-serif;cursor:pointer}#vcAdmin button:disabled{opacity:.5}
 #vcAdmin [data-close]{width:44px;border-radius:50%;background:var(--p);display:grid;place-items:center}
 #vcAdmin svg{width:21px;height:21px}
-#vcAdmin nav{position:sticky;top:0;z-index:2;background:var(--bg);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 9px;border-bottom:1px solid var(--l)}
-#vcAdmin nav button{display:grid;justify-items:center;gap:3px;padding:8px 2px;border-radius:13px;color:var(--m);font-weight:600}
+#vcAdmin nav{position:sticky;top:0;z-index:2;background:var(--bg);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px 9px;border-bottom:1px solid var(--l)}
+#vcAdmin nav button{font-size:11px;display:grid;justify-items:center;gap:3px;padding:8px 2px;border-radius:13px;color:var(--m);font-weight:600}
 #vcAdmin nav button[aria-pressed=true]{background:var(--p);color:var(--g);font-weight:750}#vcAdmin nav b{font-size:12px}
 #vcAdmin main{padding:2px 13px 24px}
 #vcAdmin article{border:1px solid var(--l);border-radius:17px;padding:14px;margin-top:12px;overflow-wrap:anywhere}
@@ -826,7 +828,7 @@ function restore(){let d;try{d=JSON.parse(localStorage.getItem(SNAP))}catch(e){}
 
 async function load(){
   const uid=user.id
-  const [prof,places,events,favs,agenda,trip,ratings,checkins,link]=await Promise.all([
+  const [prof,allPlaces,allEvents,favs,agenda,trip,allRatings,checkins,link,blocks]=await Promise.all([
     q(db.from('profiles').select('*').eq('id',uid).single()),
     q(db.from('places').select('*').order('id')),
     q(db.from('events').select('*').order('id')),
@@ -835,7 +837,11 @@ async function load(){
     q(db.from('trip_items').select('place_id,day').eq('user_id',uid)),
     q(db.from('ratings').select('*').order('created_at')),
     q(db.from('checkins').select('place_id').eq('user_id',uid)),
-    q(db.from('link_requests').select('*').eq('user_id',uid).maybeSingle())])
+    q(db.from('link_requests').select('*').eq('user_id',uid).maybeSingle()),
+    q(db.from('blocks').select('blocked').eq('user_id',uid))])
+  // conteúdo de quem foi bloqueado não aparece (os próprios cadastros continuam)
+  const hidden=new Set(blocks.map(b=>b.blocked)),shown=x=>!hidden.has(x.owner_id)
+  const places=allPlaces.filter(shown),events=allEvents.filter(shown),ratings=allRatings.filter(r=>!hidden.has(r.user_id))
   profile=prof
   window.VCADMIN=prof.is_admin
 
@@ -860,7 +866,7 @@ async function load(){
 
   const stars={};ratings.forEach(r=>{const [avg,n]=stars[r.place_id]||[0,0];stars[r.place_id]=[(avg*n+r.stars)/(n+1),n+1]})
   const ann=(await db.from('announcements').select('*').order('created_at',{ascending:false}).limit(20)).data||[]
-  window.VCFEED={stars,ann,reviews:ratings.filter(r=>pi.has(r.place_id)).reverse().map(r=>({place:r.place_id,author:r.author_name,stars:r.stars,comment:r.comment,reply:r.reply})),places:pub.map(p=>({id:p.id,at:p.created_at})),replies:ratings.filter(r=>r.user_id===uid&&r.reply).map(r=>({id:r.place_id,reply:r.reply}))}
+  window.VCFEED={me:uid,owners:Object.fromEntries([...places.map(p=>['place:'+p.id,p.owner_id]),...events.map(e=>['event:'+e.id,e.owner_id])]),blocked:hidden.size,stars,ann,reviews:ratings.filter(r=>pi.has(r.place_id)).reverse().map(r=>({uid:r.user_id,place:r.place_id,author:r.author_name,stars:r.stars,comment:r.comment,reply:r.reply})),places:pub.map(p=>({id:p.id,at:p.created_at})),replies:ratings.filter(r=>r.user_id===uid&&r.reply).map(r=>({id:r.place_id,reply:r.reply}))}
   try{localStorage.setItem(SNAP,JSON.stringify({places:T.places,events:T.events,km:T.eventKm,fav:[...T.favorites],agenda:[...T.agenda],visits:[...T.visits],trip:T.trip,ratings:{...T.ratings},comments:{...T.comments},name:prof.name,avatar:prof.avatar_url||'',feed:window.VCFEED}))}catch(e){}
 
   // área do empreendedor
@@ -883,6 +889,23 @@ async function upload(file){ // já chega preparada pelo formulário (JPEG, salv
 }
 
 const position=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok(p.coords),()=>no(new Error('Ative a localização para fazer check-in')),{timeout:10000}):no(new Error('Localização indisponível')))
+
+window.vcPolicy={
+  async report(target,reason){
+    const {error}=await db.from('reports').insert({reporter:user.id,target,reason})
+    if(error&&error.code!=='23505')throw new Error('Não foi possível enviar. Verifique a internet.')
+    toast(error?'Você já denunciou este conteúdo.':'Denúncia enviada. A equipe vai analisar.')},
+  async block(id){
+    const {error}=await db.from('blocks').upsert({user_id:user.id,blocked:id},{ignoreDuplicates:true})
+    if(error)throw new Error('Não foi possível bloquear.')
+    await load();T.set({page:'home'});T.draw();toast('Usuário bloqueado.')},
+  async unblock(){await q(db.from('blocks').delete().eq('user_id',user.id));await load();T.draw();toast('Usuários desbloqueados.')},
+  async remove(){
+    await dropPush().catch(()=>{})
+    const {error}=await db.functions.invoke('delete-account',{body:{confirm:'EXCLUIR'}})
+    if(error){const m=await error.context?.json?.().catch(()=>null);throw new Error(m?.error||'Não foi possível excluir a conta.')}
+    localStorage.removeItem(SNAP);await db.auth.signOut({scope:'local'}).catch(()=>{});location.replace('/')}
+}
 
 window.VCHOOK={
   // antes da interface tratar o clique; true = já tratado aqui
@@ -1008,8 +1031,8 @@ async function openAdmin(){
     (rows.length?'<dl>'+rows.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>':'')+
     (urls(photos).length?'<div class="pics">'+urls(photos).map(u=>'<img alt="Foto enviada" src="'+esc(u)+'">').join('')+'</div>':'')+
     '<div class="acts"><button type="button" data-no="'+table+':'+esc(id)+'">'+no+'</button><button type="button" data-ok="'+table+':'+esc(id)+'">Aprovar</button></div></article>'
-  const tabs=[['Vínculos','badge-check','Nenhum pedido de vínculo'],['Lugares','map-pin','Nenhum lugar para revisar'],['Eventos','calendar-days','Nenhum evento para revisar'],['Avisos','bell','Nenhum aviso enviado']]
-  let tab=0,lists=[[],[],[],[]],draft={title:'',body:''}
+  const tabs=[['Vínculos','badge-check','Nenhum pedido de vínculo'],['Lugares','map-pin','Nenhum lugar para revisar'],['Eventos','calendar-days','Nenhum evento para revisar'],['Avisos','bell','Nenhum aviso enviado'],['Denúncias','flag','Nenhuma denúncia']]
+  let tab=0,lists=[[],[],[],[],[]],draft={title:'',body:''}
   const composer=()=>'<form class="send"><label>Título<input name="title" maxlength="80" required value="'+esc(draft.title)+'"></label><label>Mensagem<textarea name="body" maxlength="300" rows="3" required>'+esc(draft.body)+'</textarea></label><button>Enviar para todos</button></form>'
   function paint(){
     box.innerHTML='<section><header><img src="/icon-192.png" alt=""><div><strong>Viva Chapada</strong><span>Administração</span></div><button type="button" data-close aria-label="Fechar">'+ic('x')+'</button></header>'+
@@ -1018,15 +1041,20 @@ async function openAdmin(){
     window.lucide?.createIcons()
   }
   async function render(){
-    const [links,places,events,anns]=await Promise.all([
+    const [links,places,events,anns,reps]=await Promise.all([
       q(db.from('link_requests').select('*,profiles(name)').eq('status','pending')),
       q(db.from('places').select('*').eq('status','pending')),
       q(db.from('events').select('*').eq('status','pending')),
-      q(db.from('announcements').select('*').order('created_at',{ascending:false}).limit(20))])
+      q(db.from('announcements').select('*').order('created_at',{ascending:false}).limit(20)),
+      q(db.from('reports').select('*').order('created_at'))])
+    const complaints=await Promise.all(reps.map(async r=>{const [kind,id,who]=r.target.split(':')
+      const {data:x}=kind==='review'?await db.from('ratings').select('comment,author_name,stars').match({place_id:id,user_id:who}).maybeSingle():await db.from(kind+'s').select('name,town').eq('id',id).maybeSingle()
+      const what=!x?'Conteúdo já removido':kind==='review'?x.author_name+' ('+x.stars+' estrelas): '+(x.comment||'sem texto'):x.name+' · '+x.town
+      return '<article><h3>'+esc(r.reason)+'</h3><small>'+({review:'Avaliação',place:'Lugar',event:'Evento'})[kind]+'</small><p>'+esc(what)+'</p><div class="acts"><button type="button" data-rep="keep:'+r.id+'">Ignorar</button><button type="button" data-rep="drop:'+r.id+':'+esc(r.target)+'">Remover</button></div></article>'}))
     lists=[links.map(l=>item('link_requests',l.user_id,l.profiles?.name,l.role+' · '+l.city,l.activity?[['Atividade',l.activity]]:[],[],'Pedir correção')),
       places.map(p=>item('places',p.id,p.name,p.town,fields(p),p.photos,'Rejeitar')),
       events.map(e=>item('events',e.id,e.name,e.town+' · '+String(e.event_date).split('-').reverse().join('/'),fields(e),e.photos,'Rejeitar')),
-      anns.map(a=>'<article><h3>'+esc(a.title)+'</h3><small>'+new Date(a.created_at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'</small><p>'+esc(a.body)+'</p><div class="acts"><button type="button" data-del="'+a.id+'">Apagar da lista</button></div></article>')]
+      anns.map(a=>'<article><h3>'+esc(a.title)+'</h3><small>'+new Date(a.created_at).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+'</small><p>'+esc(a.body)+'</p><div class="acts"><button type="button" data-del="'+a.id+'">Apagar da lista</button></div></article>'),complaints]
     paint()
   }
   box.oninput=e=>{if(e.target.closest('form.send'))draft[e.target.name]=e.target.value}
@@ -1041,6 +1069,15 @@ async function openAdmin(){
   }
   box.onclick=async e=>{
     const b=e.target.closest('button');if(!b||b.closest('form.send'))return
+    if(b.dataset.rep){const [act,rid,kind,id,who]=b.dataset.rep.split(':');b.disabled=true
+      try{
+        if(act==='drop'){
+          if(kind==='review')await q(db.from('ratings').delete().match({place_id:id,user_id:who}))
+          else await q(db.from(kind+'s').update({status:'rejected'}).eq('id',id))
+        }
+        await q(db.from('reports').delete().eq('id',rid));await render()
+      }catch(err){toast(err.message);b.disabled=false}
+      return}
     if(b.dataset.del){b.disabled=true;try{await q(db.from('announcements').delete().eq('id',b.dataset.del));await render()}catch(err){toast(err.message);b.disabled=false}return}
     if('close' in b.dataset){box.remove();await load().catch(()=>{});T.draw();return}
     if('tab' in b.dataset){tab=+b.dataset.tab;paint();return}
@@ -1296,4 +1333,25 @@ addEventListener('input',e=>{const x=e.target;if(!inForm(x))return
 addEventListener('focusout',e=>{const x=e.target;if(inForm(x))setTimeout(()=>show(x),180)},true)
 addEventListener('submit',e=>{if(e.target.closest?.('#vc17'))[...e.target.elements].filter(inForm).forEach(show)},true)
 })()
-</script><style>#vc17 .ferr{display:block;margin-top:4px;color:#a32018!important;font-weight:600;font-size:13px}#vc17 [aria-invalid="true"]{border-color:#c2362b!important}#chap18.dim~* #vc17 .ferr,#vc17 .dim .ferr,.dim #vc17 .ferr{color:#ffb4ab}#vc17 form button:disabled{opacity:.75}</style></body></html>
+</script><style>#vc17 .ferr{display:block;margin-top:4px;color:#a32018!important;font-weight:600;font-size:13px}#vc17 [aria-invalid="true"]{border-color:#c2362b!important}#chap18.dim~* #vc17 .ferr,#vc17 .dim .ferr,.dim #vc17 .ferr{color:#ffb4ab}#vc17 form button:disabled{opacity:.75}</style><script>(()=>{
+// exclusão de conta, denúncia e bloqueio (exigências da Play Store)
+const sheet=(title,html,onOk,okLabel)=>{
+  const d=document.createElement('dialog');d.id='vcSheet';if(document.getElementById('chap18').classList.contains('dim'))d.className='dim'
+  d.innerHTML='<form method="dialog"><h3>'+title+'</h3>'+html+'<p class="err" role="alert"></p><div><button type="button" data-x>Cancelar</button><button class="ok">'+okLabel+'</button></div></form>'
+  document.body.append(d);d.showModal()
+  d.querySelector('[data-x]').onclick=()=>d.close();d.onclose=()=>d.remove()
+  d.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=d.querySelector('.ok');b.disabled=true;b.textContent='Aguarde…'
+    try{await onOk(d);d.close()}catch(x){d.querySelector('.err').textContent=x.message||'Não foi possível concluir.';b.disabled=false;b.textContent=okLabel}}
+}
+addEventListener('click',e=>{
+  const b=e.target.closest?.('[data-vc]');if(!b||!window.vcPolicy)return
+  e.stopPropagation();const [what,arg]=[b.dataset.vc,b.dataset.t]
+  if(what==='report')sheet('Denunciar','<label>Motivo<select name="why"><option>Conteúdo ofensivo ou discurso de ódio</option><option>Conteúdo sexual ou envolvendo crianças</option><option>Informação falsa ou golpe</option><option>Foto ou texto sem autorização</option><option>Outro</option></select></label><label>Detalhes (opcional)<textarea name="more" maxlength="200" rows="3"></textarea></label>',
+    async d=>{const f=d.querySelector('form').elements;await window.vcPolicy.report(arg,(f.why.value+(f.more.value.trim()?': '+f.more.value.trim():'')).slice(0,300))},'Enviar denúncia')
+  if(what==='block')sheet('Bloquear usuário','<p>Você deixa de ver as avaliações e os cadastros desta pessoa. Dá para desfazer no Perfil.</p>',()=>window.vcPolicy.block(arg),'Bloquear')
+  if(what==='unblock')sheet('Desbloquear usuários','<p>O conteúdo das pessoas bloqueadas volta a aparecer.</p>',()=>window.vcPolicy.unblock(),'Desbloquear')
+  if(what==='delete')sheet('Excluir minha conta','<p>Apaga de vez seu perfil, favoritos, roteiro, agenda, avaliações, check-ins, cadastros e fotos. <b>Não dá para desfazer.</b></p><label>Digite EXCLUIR para confirmar<input name="word" autocomplete="off" autocapitalize="characters"></label>',
+    d=>{const v=d.querySelector('[name=word]').value.trim().toUpperCase();if(v!=='EXCLUIR')throw new Error('Digite EXCLUIR para confirmar.');return window.vcPolicy.remove()},'Excluir conta')
+},true)
+})()
+</script><style>#chap18 #tour18 .review .mod{display:flex;gap:16px;justify-content:flex-end}#chap18 #tour18 .mod button,#chap18 #tour18 button.flag{background:none;border:0;min-height:44px;padding:0 4px;font-size:13px;text-decoration:underline;color:inherit;opacity:.8}#chap18 #tour18 button.flag{display:block;margin:6px auto}#chap18 #tour18 button.flag.danger{color:#a32018;opacity:1}#chap18.dim #tour18 button.flag.danger{color:#ffb4ab}#vcSheet{border:0;border-radius:18px;padding:18px;width:min(92vw,380px);background:#fffdf8;color:#17231f;font:15px/1.45 system-ui,sans-serif}#vcSheet.dim{background:#17362d;color:#eef7f3}#vcSheet::backdrop{background:#0009}#vcSheet h3{margin:0 0 8px}#vcSheet label{display:grid;gap:4px;margin:10px 0;font-weight:600}#vcSheet input,#vcSheet select,#vcSheet textarea{font:16px system-ui;padding:10px;border-radius:10px;border:1px solid #8aa89d;background:#fff;color:#17231f;width:100%;box-sizing:border-box}#vcSheet .err{color:#c2362b;font-weight:600;min-height:1em;margin:4px 0}#vcSheet form>div{display:flex;gap:10px;justify-content:flex-end}#vcSheet button{min-height:44px;border-radius:12px;padding:0 16px;border:1px solid #8aa89d;background:transparent;color:inherit;font:600 15px system-ui}#vcSheet button.ok{background:#0b5c47;border-color:#0b5c47;color:#fff}</style></body></html>
