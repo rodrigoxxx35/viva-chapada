@@ -55,7 +55,7 @@ function index({ places, events }) {
   const faq = [
     ['O que é o Viva Chapada?', 'É um guia da Chapada Diamantina, na Bahia, com atrativos, comércios e eventos cadastrados por quem vive na região.'],
     ['O Viva Chapada é gratuito?', 'Sim. O guia público pode ser lido sem cadastro, e o aplicativo usa login com conta Google.'],
-    ['Como cadastrar um negócio ou lugar?', 'Entre no aplicativo, abra Perfil, depois Área do empreendedor, e peça a vinculação da conta. A equipe analisa o pedido e cada cadastro.']]
+    ['Como cadastrar um negócio ou lugar?', 'Entre no aplicativo, abra Perfil, depois Colaborador comunitário, e peça a vinculação da conta. A equipe analisa o pedido e cada cadastro.']]
   return page({
     path: '/guia', title: 'Guia da Chapada Diamantina: atrativos e eventos | Viva Chapada', description,
     ld: [{ '@type': 'Organization', '@id': BASE + '/#org', name: 'Viva Chapada', url: BASE + '/', logo: BASE + '/icon-512.png' },
