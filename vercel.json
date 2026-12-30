@@ -1,12 +1,56 @@
-{"headers":[{"source":"/(.*)","headers":[
-  {"key":"Content-Security-Policy","value":"frame-ancestors 'none'; base-uri 'self'; object-src 'none'"},
-  {"key":"X-Frame-Options","value":"DENY"},
-  {"key":"X-Content-Type-Options","value":"nosniff"},
-  {"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"}
-]}],
-"rewrites":[
-  {"source":"/guia","destination":"/api/guia"},
-  {"source":"/guia/:s","destination":"/api/guia?s=:s"},
-  {"source":"/sitemap.xml","destination":"/api/guia?f=sitemap"},
-  {"source":"/llms.txt","destination":"/api/guia?f=llms"}
-]}
+{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/guia",
+      "destination": "/api/guia"
+    },
+    {
+      "source": "/guia/:s",
+      "destination": "/api/guia?s=:s"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/guia?f=sitemap"
+    },
+    {
+      "source": "/llms.txt",
+      "destination": "/api/guia?f=llms"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "viva-chapada-khaki.vercel.app"
+        }
+      ],
+      "destination": "https://vivachapada.vercel.app/:path*",
+      "permanent": false
+    }
+  ]
+}
