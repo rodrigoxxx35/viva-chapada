@@ -1,0 +1,6 @@
+{"rewrites":[
+  {"source":"/guia","destination":"/api/guia"},
+  {"source":"/guia/:s","destination":"/api/guia?s=:s"},
+  {"source":"/sitemap.xml","destination":"/api/guia?f=sitemap"},
+  {"source":"/llms.txt","destination":"/api/guia?f=llms"}
+]}
