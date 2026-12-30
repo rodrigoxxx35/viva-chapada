@@ -1,6 +1,6 @@
 // Página: rede primeiro (atualizações chegam), cópia salva se estiver sem internet.
 // Bibliotecas do CDN e ícones: cópia salva primeiro. Supabase e mapa não são guardados.
-const C='vc-v4',P='vc-pack',LIBS='https://cdn.jsdelivr.net/'
+const C='vc-v5',P='vc-pack',LIBS='https://cdn.jsdelivr.net/'
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(async c=>{await c.addAll(['/','/manifest.webmanifest','/icon-192.png'])
 await Promise.all(['npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js','npm/leaflet@1.9.4/dist/leaflet.js','npm/leaflet@1.9.4/dist/leaflet.css'].map(p=>c.add(LIBS+p).catch(()=>{})))}))})
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==P).map(x=>caches.delete(x)))).then(()=>clients.claim())))
