@@ -1,6 +1,6 @@
 // Páginas públicas do guia (HTML pronto, sem login), sitemap.xml e llms.txt.
 // Só lê o que já é público no banco (cadastros aprovados), com a chave pública.
-const BASE = 'https://viva-chapada-khaki.vercel.app'
+const BASE = 'https://vivachapada.vercel.app'
 const SB = 'https://zbakjpoymqlmqjhidlqq.supabase.co'
 const KEY = 'sb_publishable_nxvhJtjGc4BFPjV5NiZ0jw_ocMPMGsC'
 const KINDS = ['Trilhas', 'Cachoeiras', 'Rios', 'Comércios', 'Turismo rural']

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://viva-chapada-khaki.vercel.app/sitemap.xml
+Sitemap: https://vivachapada.vercel.app/sitemap.xml
