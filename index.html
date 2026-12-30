@@ -136,12 +136,12 @@ async function addPhotos(input){
 const chosen=Array.from(input.files),target=pics,note=t=>{let el=main.querySelector('.photomsg');if(!el){const s=main.querySelector('.strip');if(!s)return;el=document.createElement('p');el.className='photomsg';el.setAttribute('role','status');s.before(el)}el.textContent=t}
 const bad=[];let over=0;preparing=true
 for(const [n,file] of chosen.entries()){
-if(target.length>=8){over=chosen.length-n;break}
+if(target.length>=5){over=chosen.length-n;break}
 note('Preparando foto '+(n+1)+' de '+chosen.length+'…')
 try{const out=await preparePhoto(file);if(pics!==target)break;const u=URL.createObjectURL(out);files.set(u,out);target.push(u);const s=main.querySelector('.strip');if(s)s.innerHTML=gallery(target)}
 catch(e){bad.push(file.name+': '+e.message)}}
 preparing=false;input.value=''
-note([bad.length?'Não entraram — '+bad.join('; ')+'.':'',over?'Máximo de 8 fotos; '+over+' ficaram de fora.':''].join(' ').trim())
+note([bad.length?'Não entraram — '+bad.join('; ')+'.':'',over?'Máximo de 5 fotos; '+over+' ficaram de fora.':''].join(' ').trim())
 }
 const field=(n,l=fields[n],t='text',req=true)=>'<label>'+l+'<input name="'+n+'" type="'+t+'" value="'+E(data[n])+'" '+(req?'required':'placeholder="Opcional"')+' '+(t==='number'?'min="0" step="0.01"':'')+'></label>',area=(n,l,req=false)=>'<label>'+l+'<textarea rows="3" name="'+n+'" '+(req?'required':'')+'>'+E(data[n])+'</textarea></label>',select=(n,l,a)=>'<label>'+l+'<select name="'+n+'">'+a.map(t=>'<option '+(data[n]===t?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'
 const gallery=a=>a.map((src,j)=>'<img src="'+src+'" alt="Foto '+(j+1)+'">').join('')
@@ -154,7 +154,7 @@ f=field('name',['Nome do empreendimento','Nome do evento','Nome do atrativo'][ki
 if(kind===0)f=field('hours','Dias e horários de atendimento')+field('cost','Preço médio por pessoa (R$)','number')+area('menu','Cardápio ou serviços · Um por linha')+field('url','Instagram ou site','text',false)
 if(kind===1)f=field('owner')+field('date','Data do evento','date')+field('start','Início','time')+field('end','Fim','time',false)+field('price','Ingresso em R$ · 0 para gratuito','number')+field('tickets','Onde comprar','text',false)+area('program','Programação',true)
 if(kind===2)f=field('hours','Dias e horários de visita')+field('price','Entrada em R$ · 0 para gratuita','number')+select('guide','Guia',['A confirmar','Obrigatório','Opcional','Recomendado','Não necessário'])+select('signal','Sinal de celular',['A confirmar','Bom','Fraco','Sem sinal'])+select('web','Internet',['A confirmar','Wi-Fi','Dados móveis','Sem acesso'])+area('notes','Avisos e condições de acesso')
-f+=area('desc','Descrição complementar')+'<label class="upload">'+I('images')+' Adicionar fotos · mínimo 2<input type="file" id="photos70" multiple accept="image/*,.heic,.heif"></label><small>A foto com borda é a capa. Toque em outra para trocar.</small><div class="strip pick">'+gallery(pics)+'</div>'+B('clear','Limpar fotos')
+f+=area('desc','Descrição complementar')+'<label class="upload">'+I('images')+' Adicionar fotos · de 2 a 5<input type="file" id="photos70" multiple accept="image/*,.heic,.heif"></label><small>A foto com borda é a capa. Toque em outra para trocar.</small><div class="strip pick">'+gallery(pics)+'</div>'+B('clear','Limpar fotos')
 }else f=S('Confira as informações antes de salvar.')+details(data)+'<div class="strip">'+gallery(pics)+'</div>'
 return html+form(f,part===2?(editing<0?'Concluir cadastro':'Salvar alterações'):'Continuar')
 }
@@ -942,7 +942,7 @@ async function saveListing({kind,data,pics,files,record}){
   }
   const num=v=>v?Number(String(v).replace(',','.')):null
   const town=String(data.city).split(',')[0].trim()
-  const row={name:data.name,town,data,photos:paths.slice(0,8)}
+  const row={name:data.name,town,data,photos:paths.slice(0,5)}
   let table='events'
   if(kind===1)Object.assign(row,{event_date:data.date,price:num(data.price)||0,program:data.program||''})
   else{table='places';Object.assign(row,{
