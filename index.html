@@ -495,7 +495,7 @@ let dim=matchMedia('(prefers-color-scheme: dark)').matches
 try{const v=localStorage.getItem('viva.theme');if(v)dim=v==='dark'}catch{}
 function logo(login){const night=dim||(login&&scene===5);return '<div class="lockup '+(login?'wordmark':'brand')+(night?' night':'')+'"><img alt="Viva Chapada" src="'+A[night?'dark':'logo']+'"><span>Chapada Diamantina</span></div>'}
 function login(){
-return '<div class="start" style="background-image:'+wallBg()+'">'+B('theme',I(dim?'sun':'moon')+(dim?'Usar tema claro':'Usar tema escuro'),'theme')+logo(true)+'<div class="loginFoot"><div class="sceneName">'+titles[show]+'</div>'+thumbs()+B('signin',I('google')+'Continuar com Google','primary google')+'<div class="consent"><label class="check"><input id="accept18" aria-label="Aceitar termos" type="checkbox" '+(accepted?'checked':'')+'></label><div><label for="accept18">Aceito os </label>'+B('terms','Termos de Serviço')+'<br>e li a '+B('privacy','Política de Privacidade')+'.</div></div><div class="err" role="alert" hidden></div><small>Prévia interativa · Acesso simulado</small></div></div>'
+return '<div class="start" style="background-image:'+wallBg()+'">'+B('theme',I(dim?'sun':'moon')+(dim?'Usar tema claro':'Usar tema escuro'),'theme')+logo(true)+'<div class="loginFoot"><div class="sceneName">'+titles[show]+'</div>'+B('signin',I('google')+'Continuar com Google','primary google')+'<div class="consent"><label class="check"><input id="accept18" aria-label="Aceitar termos" type="checkbox" '+(accepted?'checked':'')+'></label><div><label for="accept18">Aceito os </label>'+B('terms','Termos de Serviço')+'<br>e li a '+B('privacy','Política de Privacidade')+'.</div></div><div class="err" role="alert" hidden></div><small>Prévia interativa · Acesso simulado</small></div></div>'
 }
 function banner(){
 if(!places.length)return ''
@@ -603,7 +603,7 @@ function eventTowns(){return window.VCON?[...new Set(events.map(x=>x[2]))]:locat
 // Cartão do lugar, papel de parede em loop no login e ao fundo do app.
 let show=0,picked=false,hold=0
 try{const v=localStorage.getItem('viva.scene');if(v!==null&&scenes[+v]){scene=show=+v;picked=true}}catch{}
-function pickScene(j){scene=show=j;picked=true;hold=Date.now()+15000;try{localStorage.setItem('viva.scene',j)}catch{}}
+function pickScene(j){scene=show=j;picked=true;try{localStorage.setItem('viva.scene',j)}catch{}}
 const wallBg=()=>'linear-gradient(180deg,transparent 45%,rgba(4,32,27,.12) 58%,rgba(4,32,27,.93) 84%),url('+pic(show)+')'
 function paintWall(){const s=document.documentElement.style;if(page==='login')s.removeProperty('--wall');else s.setProperty('--wall','url('+pic(scene)+')')
 document.documentElement.classList.toggle('vc-wall',page!=='login');document.documentElement.classList.toggle('vc-dim',dim)}
@@ -689,7 +689,7 @@ if(window.VCON&&window.VCHOOK?.before(k,j,ctx))return
 switch(k){
 case 'theme':dim=!dim;try{localStorage.setItem('viva.theme',dim?'dark':'light')}catch{}break
 case 'scene':pickScene(j);break
-case 'signin':if(accepted&&!picked)pickScene(show);if(!accepted){let err=tour.querySelector('.err');err.hidden=false;err.textContent='Marque a caixa de aceite para entrar.';return}page='home';slide=all().findIndex(i=>places[i][2]===scene);break
+case 'signin':if(accepted)pickScene(show);if(!accepted){let err=tour.querySelector('.err');err.hidden=false;err.textContent='Marque a caixa de aceite para entrar.';return}page='home';slide=all().findIndex(i=>places[i][2]===scene);break
 case 'logout':stack=[];page='login';accepted=false;cat=-1;batch=filter=0;resetMap();break
 case 'tab':dist=9999;stack=[];page=v;cat=-1;batch=filter=0;resetMap();break
 case 'profile':page='profile';stack=[];cat=-1;batch=0;break
