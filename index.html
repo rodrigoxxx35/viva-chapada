@@ -578,7 +578,7 @@ const rain=w?.d?.daily?.precipitation_probability_max?.[0];if(rain>=60)out.push(
 return out}
 const unread=()=>{const seen=store.get('viva.seen',[]);return news().some(n=>!seen.includes(n.id))}
 function alertsView(){const list=news();if(window.VCON){store.set('viva.seen',list.map(n=>n.id));tour.dataset.news=''}
-return H('Notificações')+row('push',window.vcPush?.on?'toggle-right':'toggle-left','Avisar na barra do celular',window.vcPush?.on?'Ativado neste aparelho':'Toque para receber os avisos da equipe')+(list.map(n=>row(n.k,n.icon,n.t,n.d)).join('')||P('Nenhuma novidade no momento.'))+'<h3 class="group">Quero ver</h3>'+PREFS.map((x,i)=>row('pref:'+i,prefs.has(i)?'toggle-right':'toggle-left',x)).join('')+S('Avisos da equipe chegam na barra do celular quando ativados. Os demais aparecem aqui quando você abre o app.')}
+return H('Notificações')+(list.map(n=>row(n.k,n.icon,n.t,n.d)).join('')||P('Nenhuma novidade no momento.'))+'<h3 class="group">Quero ver</h3>'+PREFS.map((x,i)=>row('pref:'+i,prefs.has(i)?'toggle-right':'toggle-left',x)).join('')+S('O sino no topo liga e desliga os avisos da equipe na barra do celular. Os demais aparecem aqui quando você abre o app.')}
 // ---------- offline ----------
 let packBusy=''
 const packPhotos=t=>[...new Set([...places.filter((p,i)=>city(i).trim()===t).flatMap(p=>p[14]||[]),...events.filter(x=>x[2].trim()===t).flatMap(x=>x[7]||[])])]
@@ -599,7 +599,7 @@ return H('Compartilhar')+P(esc(text))+'<a class="primary sharelink" href="https:
 function legalView(terms){const h=t=>'<h3>'+t+'</h3>'
 return H(terms?'Termos de Serviço':'Política de Privacidade')+S('Viva Chapada · atualizado em dezembro de 2026')+(terms?
 h('Uso do guia')+P('O Viva Chapada reúne lugares e eventos informados por moradores e empreendedores. Horários, preços e condições de acesso podem mudar: confirme antes de sair.')+h('Cadastros e avaliações')+P('Publique apenas informações verdadeiras e fotos que você tem autorização para usar. Os cadastros passam por análise da equipe, que pode recusar ou remover conteúdo.')+h('Conteúdo proibido')+P('É proibido publicar conteúdo ofensivo, discurso de ódio, violência, assédio, conteúdo sexual, qualquer forma de abuso ou exploração de crianças, golpes, informações falsas ou material sem autorização. Use Denunciar para avisar a equipe e Bloquear para deixar de ver um usuário. A equipe pode remover conteúdo e contas.')+h('Responsabilidade')+P('O app não realiza vendas nem reservas. Em trilhas e cachoeiras, avalie o clima e as condições do local e procure um guia quando indicado.'):
-h('O que guardamos')+P('Nome e foto do perfil, favoritos, roteiro, agenda, avaliações, check-ins e cadastros. Seu nome aparece nas suas avaliações, e as fotos e telefones enviados em cadastros são públicos.')+h('Localização')+P('É usada no mapa, nas distâncias, no check-in e no clima (arredondada, enviada ao Open-Meteo). Não a armazenamos.')+h('Notificações')+P('Se você ativar os avisos, guardamos o endereço de notificação do aparelho até você desativar ou sair da conta.')+h('No seu aparelho')+P('O app salva neste celular uma cópia dos dados para funcionar sem internet, além das suas preferências. Sair da conta apaga essa cópia.')+h('Serviços usados')+P('Acesso pelo Google, dados no Supabase, mapas do OpenStreetMap, satélite da Esri e clima do Open-Meteo.')+h('Seus direitos')+P('Você pode corrigir seu perfil e excluir a conta em Perfil, Excluir minha conta. A exclusão apaga perfil, favoritos, roteiro, agenda, avaliações, check-ins, cadastros e fotos. Instruções em vivachapada.vercel.app/excluir-conta.'))}
+h('O que guardamos')+P('Nome e foto do perfil, favoritos, roteiro, agenda, avaliações, check-ins e cadastros. Seu nome aparece nas suas avaliações, e as fotos e telefones enviados em cadastros são públicos.')+h('Localização')+P('É usada no mapa, nas distâncias, no check-in e no clima (arredondada, enviada ao Open-Meteo). Não a armazenamos.')+h('Notificações')+P('Os avisos ficam ligados depois que você permite no celular, e o sino desliga. Guardamos o endereço de notificação do aparelho até você desligar ou sair da conta.')+h('No seu aparelho')+P('O app salva neste celular uma cópia dos dados para funcionar sem internet, além das suas preferências. Sair da conta apaga essa cópia.')+h('Serviços usados')+P('Acesso pelo Google, dados no Supabase, mapas do OpenStreetMap, satélite da Esri e clima do Open-Meteo.')+h('Seus direitos')+P('Você pode corrigir seu perfil e excluir a conta em Perfil, Excluir minha conta. A exclusão apaga perfil, favoritos, roteiro, agenda, avaliações, check-ins, cadastros e fotos. Instruções em vivachapada.vercel.app/excluir-conta.'))}
 function eventTowns(){return window.VCON?[...new Set(events.map(x=>x[2]))]:locations}
 // Cartão do lugar, papel de parede em loop no login e ao fundo do app.
 let show=0,picked=false,hold=0
@@ -672,12 +672,12 @@ let rendered=''
 function draw(){if(page!=='login')locate();if(window.VCON&&page!=='login')tour.dataset.news=page!=='alerts'&&unread()?'1':'';if(rendered!==page){root.querySelector('.toast18')?.remove();if(root.getBoundingClientRect().top<-40)root.scrollIntoView({block:'start'});rendered=page}root.classList.toggle('dim',dim);
 tour.hidden=page==='business';biz.hidden=!tour.hidden
 if(tour.hidden){root._vcUser={name,avatar,initials:name.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()};biz.querySelector('#vc17').dispatchEvent(new Event('identity'));return}
-let header='<div class="bar">'+logo(false)+''+B('location',(me?'Perto de mim':window.VCON?town||'Escolher cidade':locations[pos])+I('chevron-down'),'location')+ctl('bell',window.VCON||on?'notificacoes':'bell-off',window.VCON?'Notificações':'Ativar ou desativar notificações')+B('profile',face(),'round')+'</div>'
+let header='<div class="bar">'+logo(false)+''+B('location',(me?'Perto de mim':window.VCON?town||'Escolher cidade':locations[pos])+I('chevron-down'),'location')+ctl('bell',(window.VCON?window.vcPush?.on:on)?'notificacoes':'bell-off',window.VCON?(window.vcPush?.on?'Desativar notificações':'Ativar notificações'):'Ativar ou desativar notificações')+B('profile',face(),'round')+'</div>'
 let menu='<nav>'+tabsKey.map((n,i)=>B('tab:'+n,I(['inicio','explorar','mapa','eventos','perfil'][i])+['Início','Explorar','Mapa','Eventos','Perfil'][i],(page===n||(!tabsKey.includes(page)&&stack[0]?.page===n))?'active':'')).join('')+'</nav>'+S('Demonstração · Dados e posições fictícios')
 tour.innerHTML=page==='login'?login():stack[0]?.page==='login'?'<div class="legal">'+back+content()+'</div>':header+'<main>'+(stack.length?back:'')+(msg?note(msg):'')+content()+'</main>'+menu.replace('<small>','<small class="foot">')
 msg=''
 paintWall()
-const bell=tour.querySelector('[data-k="bell"]');if(bell){bell.setAttribute('aria-pressed',String(on));bell.setAttribute('aria-label',on?'Desativar notificações':'Ativar notificações')}
+const bell=tour.querySelector('[data-k="bell"]');if(bell){const lig=window.VCON?!!window.vcPush?.on:on;bell.setAttribute('aria-pressed',String(lig));bell.setAttribute('aria-label',lig?'Desativar notificações':'Ativar notificações')}
 tour.querySelectorAll('[data-k]').forEach(btn=>{let [key,v]=btn.dataset.k.split(':');if(key==='rate'){btn.setAttribute('aria-label',v+(v==='1'?' estrela':' estrelas'));btn.setAttribute('aria-pressed',String(+v===ratings[id]))}if(key==='pref')btn.setAttribute('aria-pressed',String(prefs.has(+v)));if(key==='profile')btn.setAttribute('aria-label','Meu perfil');if(key==='tab'&&btn.classList.contains('active'))btn.setAttribute('aria-current','page')})
 if(page==='map')reposition()
 tour.querySelectorAll('.filters').forEach(el=>el.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.classList.contains('sel')))))
@@ -711,7 +711,7 @@ case 'signin':if(accepted)pickScene(show);if(!accepted){let err=tour.querySelect
 case 'logout':stack=[];page='login';accepted=false;cat=-1;batch=filter=0;resetMap();break
 case 'tab':dist=9999;stack=[];page=v;cat=-1;batch=filter=0;resetMap();break
 case 'profile':page='profile';stack=[];cat=-1;batch=0;break
-case 'bell':if(window.VCON){go('alerts');break}on=!on;b.innerHTML=I(on?'notificacoes':'bell-off');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Desativar notificações':'Ativar notificações');if(window.lucide)lucide.createIcons();if(page==='alerts')draw();toast(on?'Notificações ativadas':'Notificações desativadas');return
+case 'bell':if(window.VCON){window.vcPush.toggle();return}on=!on;b.innerHTML=I(on?'notificacoes':'bell-off');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Desativar notificações':'Ativar notificações');if(window.lucide)lucide.createIcons();if(page==='alerts')draw();toast(on?'Notificações ativadas':'Notificações desativadas');return
 case 'pause':paused=!paused;tick=0;break
 case 'next':slide=(slide+1)%places.length;break
 case 'turn':group=1-group;break
@@ -1005,6 +1005,12 @@ const bytes=t=>Uint8Array.from(atob((t+'='.repeat((4-t.length%4)%4)).replace(/-/
 const saveSub=s=>{const j=s.toJSON();return q(db.rpc('save_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth}))}
 const currentSub=async()=>pushOk()?(await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription():null
 async function dropPush(){const s=await currentSub();if(!s)return;await db.from('push_subscriptions').delete().eq('endpoint',s.endpoint);await s.unsubscribe()}
+// Avisos ligados por padrão (como a localização); o sino liga e desliga.
+const pushOff=()=>{try{return localStorage.getItem('viva.pushOff')==='1'}catch{return false}}
+const setPushOff=v=>{try{v?localStorage.setItem('viva.pushOff','1'):localStorage.removeItem('viva.pushOff')}catch{}}
+async function subscribePush(){const reg=await navigator.serviceWorker.ready,{publicKey}=await call({action:'key'})
+  const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(publicKey)})
+  await saveSub(sub);window.vcPush.on=true}
 window.vcPush={on:false,busy:false,
   async toggle(){
     if(this.busy)return
@@ -1012,18 +1018,23 @@ window.vcPush={on:false,busy:false,
     if(!db||!user||!navigator.onLine)return toast('Conecte à internet para mudar os avisos.')
     this.busy=true
     try{
-      if(this.on){await dropPush();this.on=false;toast('Avisos no celular desativados.')}
+      if(this.on){setPushOff(true);this.on=false;T.draw();await dropPush();toast('Notificações desativadas.')}
       else{
         if(await Notification.requestPermission()!=='granted')throw new Error('Permita as notificações do app nos ajustes do celular.')
-        const reg=await navigator.serviceWorker.ready,{publicKey}=await call({action:'key'})
-        const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(publicKey)})
-        await saveSub(sub);this.on=true;toast('Avisos ativados neste celular.')
+        setPushOff(false);await subscribePush();toast('Notificações ativadas.')
       }
     }catch(e){toast(e.message)}
     this.busy=false;T.draw()
   }}
-async function syncPush(){try{const s=await currentSub();if(s&&Notification.permission==='granted'){await saveSub(s);window.vcPush.on=true}}catch(e){console.error(e)}}
-const openNews=()=>document.querySelector('#tour18 [data-k="bell"]')?.click()
+async function autoPush(ask){if(!pushOk()||!user||pushOff()||window.vcPush.on)return
+  try{if(ask&&Notification.permission==='default')await Notification.requestPermission()
+    if(Notification.permission!=='granted')return
+    await subscribePush();T.draw()}catch(e){console.error(e)}}
+async function syncPush(){if(!pushOk()||pushOff())return
+  if(Notification.permission==='granted')autoPush()
+  // o navegador só mostra o pedido de permissão depois de um toque
+  else if(Notification.permission==='default')document.addEventListener('click',()=>autoPush(true),{once:true,capture:true})}
+const openNews=()=>{document.querySelector('#tour18 [data-k="tab:profile"]')?.click();document.querySelector('#tour18 [data-k="alerts"]')?.click()}
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='avisos'&&user)load().then(()=>{T.set({page:'home'});T.draw();openNews()}).catch(()=>{})})
 
 // ---------- painel da equipe ----------
@@ -1290,7 +1301,7 @@ new MutationObserver(enhance).observe(document.body,{childList:true,subtree:true
 .vclight [data-x]{top:calc(10px + env(safe-area-inset-top));right:10px}.vclight [data-p]{left:8px;top:50%}.vclight [data-n]{right:8px;top:50%}
 .vclight span{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));color:#fff;font:600 14px Arial,sans-serif;background:#0009;padding:4px 12px;border-radius:20px}
 </style><style>
-#tour18[data-news="1"] [data-k="bell"]{position:relative}#tour18[data-news="1"] [data-k="bell"]::after{content:'';position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:#e8590c}
+#tour18[data-news="1"] [data-k="tab:profile"]{position:relative}#tour18[data-news="1"] [data-k="tab:profile"]::after{content:'';position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:#e8590c}
 #chap18 #tour18 a.sharelink{display:flex;justify-content:center;align-items:center;min-height:48px;border-radius:13px;background:#09634d;color:#fff;font-weight:700;text-decoration:none;margin:10px 0}
 </style><style>
 #chap18 #tour18 .near{position:relative;display:flex;border:1px solid var(--l);border-radius:16px;background:#fffffff2;padding:7px;margin:8px 0;box-shadow:0 2px 8px #0b2a2012}
